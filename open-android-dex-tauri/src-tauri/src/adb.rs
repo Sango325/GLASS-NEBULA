@@ -364,19 +364,19 @@ fn one_line(label: &str, text: &str) -> String {
 // answering — froze the whole app, including the launch it was in the middle
 // of. Off the main thread they merely take as long as they take.
 
-#[tauri::command(async)]
 /// Turn the phone's own screen off while its desktop keeps running on the
 /// computer, and bring it back. SLEEP puts the panel down; WAKEUP lifts it.
 /// The virtual display keeps compositing wherever the device allows a display
 /// to run with the panel off — where it does not, the desktop freezes with
 /// the panel and turning the screen back on restores it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn phone_screen_off(app: tauri::AppHandle, serial: String, off: bool) -> Result<(), String> {
     let key = if off { "KEYCODE_SLEEP" } else { "KEYCODE_WAKEUP" };
     run_adb_quiet(&app, &["-s", &serial, "shell", "input", "keyevent", key])?;
     Ok(())
 }
 
+#[tauri::command]
 pub fn adb_version(app: tauri::AppHandle) -> Result<String, String> {
     run_adb(&app, &["version"])
 }
