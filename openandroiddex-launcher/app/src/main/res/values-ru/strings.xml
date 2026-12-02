@@ -1730,6 +1730,12 @@
     <string name="gn_layout_export_failed">Не удалось экспортировать профиль</string>
     <string name="gn_layout_reset">Сбросить раскладку</string>
     <string name="gn_search_hint">Поиск приложений, файлов или в интернете</string>
+    <string name="gn_cat_all">Все приложения</string>
+    <string name="gn_cat_communication">Общение</string>
+    <string name="gn_cat_media">Медиа</string>
+    <string name="gn_cat_productivity">Работа</string>
+    <string name="gn_cat_tools">Инструменты</string>
+    <string name="gn_cat_system">Система</string>
     <string name="gn_layout_reset_confirm">Убрать все элементы управления из этой раскладки?</string>
     <string name="gn_layout_wide">Широкие экраны</string>
     <string name="gn_layout_tall">Высокие экраны</string>

@@ -320,6 +320,8 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
 
     private final List<AppEntry> allApps = new ArrayList<>();
     private final List<AppEntry> shownApps = new ArrayList<>();
+    /** The app menu's selected category: 0 is All apps, 1..5 the buckets. */
+    private int appCategory = 0;
     /** Launch history (persisted) — feeds the Recents popup. */
     private final LinkedHashSet<String> recents = new LinkedHashSet<>();
     /** Packages currently open on this display — feeds the taskbar row. */
@@ -2414,12 +2416,84 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
                 compact ? ViewGroup.LayoutParams.MATCH_PARENT : dp(360),
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        LinearLayout.LayoutParams chipsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chipsLp.topMargin = dp(12);
+        panel.addView(buildCategoryRow(), chipsLp);
+
         LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         gridLp.topMargin = dp(16);
         panel.addView(buildAppGrid(), gridLp);
 
         return panel;
+    }
+
+    /** The app menu's category chips: All apps and five coarse buckets. */
+    private View buildCategoryRow() {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setHorizontalFadingEdgeEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int[] names = {R.string.gn_cat_all, R.string.gn_cat_communication, R.string.gn_cat_media,
+                R.string.gn_cat_productivity, R.string.gn_cat_tools, R.string.gn_cat_system};
+        for (int i = 0; i < names.length; i++) {
+            final int id = i;
+            TextView chip = new TextView(this);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(13));
+            chip.setSingleLine(true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(16), dp(7), dp(16), dp(7));
+            paintChip(chip, id);
+            chip.setOnClickListener(v -> {
+                if (appCategory == id) return;
+                appCategory = id;
+                filter(searchField != null ? searchField.getText().toString() : "");
+                for (int j = 0; j < row.getChildCount(); j++) paintChip((TextView) row.getChildAt(j), j);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = dp(8);
+            row.addView(chip, lp);
+        }
+        scroll.addView(row);
+        return scroll;
+    }
+
+    /** One chip's glass: the selected one keeps a field surface, the rest sit clear. */
+    private void paintChip(TextView chip, int id) {
+        chip.setText(getString(id == 0 ? R.string.gn_cat_all
+                : id == 1 ? R.string.gn_cat_communication
+                : id == 2 ? R.string.gn_cat_media
+                : id == 3 ? R.string.gn_cat_productivity
+                : id == 4 ? R.string.gn_cat_tools
+                : R.string.gn_cat_system));
+        chip.setBackground(roundedFill(id == appCategory ? theme.field : 0x00000000, 16));
+        chip.setTextColor(id == appCategory ? theme.text : theme.textFaint);
+    }
+
+    /** A coarse bucket for the category chips, read off the package and the label. */
+    private int categoryOf(AppEntry app) {
+        String pkg = app.component.getPackageName().toLowerCase(Locale.getDefault());
+        String label = app.label.toString().toLowerCase(Locale.getDefault());
+        if (pkg.startsWith("com.android.systemui") || pkg.startsWith("com.android.settings")) return 5;
+        String both = pkg + " " + label;
+        if (containsAny(both, "phone", "dial", "telecom", "messaging", "sms", "whatsapp",
+                "telegram", "viber", "mail", "gmail", "outlook", "chat", "sip", "duo", "skype", "zoom")) return 1;
+        if (containsAny(both, "camera", "gallery", "photo", "music", "audio", "video", "player",
+                "youtube", "podcast", "radio", "movie", "tv", "mp3")) return 2;
+        if (containsAny(both, "note", "calendar", "office", "word", "excel", "doc", "sheet",
+                "slide", "task", "keep", "drive", "cloud", "editor", "pdf", "reader", "book")) return 3;
+        if (containsAny(both, "calc", "clock", "weather", "file", "browser", "chrome", "firefox",
+                "search", "tool", "scan", "map", "vpn", "terminal", "store", "market", "wallet", "bank")) return 4;
+        return 0;
+    }
+
+    private static boolean containsAny(String s, String... needles) {
+        for (String n : needles) if (s.contains(n)) return true;
+        return false;
     }
 
     /**
@@ -7574,6 +7648,7 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         shownApps.clear();
         String q = query.trim().toLowerCase(Locale.getDefault());
         for (AppEntry app : allApps) {
+            if (appCategory > 0 && categoryOf(app) != appCategory) continue;
             if (q.isEmpty()
                     || app.label.toString().toLowerCase(Locale.getDefault()).contains(q)
                     || app.component.getPackageName().toLowerCase(Locale.getDefault()).contains(q)) {
