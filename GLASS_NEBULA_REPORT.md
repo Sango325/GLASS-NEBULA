@@ -1,213 +1,81 @@
-# GLASS_NEBULA_REPORT.md — итоги Glass Nebula v1.0
+# Glass Nebula v1.0 — отчёт о цикле разработки
 
-Дата: 2026-12-02. Репозиторий: `Sango325/GLASS-NEBULA`, ветка `main`, HEAD `6369ceb`.
-Базовый проект: Open Android DeX (GPL-3.0), лицензия и уведомления об авторах
-сохранены (`LICENSE`, `COPYRIGHT` — не изменялись).
+Исходная база: Open Android DeX (GPL-3.0). Все изменения — поверх базового коммита
+`bf058c2`, лицензия и уведомления об авторах сохранены.
 
-## Правило статусов
+## Коммиты цикла
 
-- **VERIFIED** — подтверждено прошедшим тестом или сборкой в CI.
-- **IMPLEMENTED** — сделано в исходниках, но сборка/тест не прошли или не добрались.
-- **DEVICE TEST REQUIRED** — требует ручной проверки на телефоне/ПК.
-- **PARTIAL** — часть подтверждена, часть нет.
-- **BLOCKED** — не выполнимо из-за сбоя.
+| Коммит | Что сделано |
+| --- | --- |
+| 0e13bc1 | Патч 8 пакетов: брендинг, темы, внешний дисплей и профили производительности, редактор игровых профилей, маппер Windows, CI |
+| 64aaf08, 6369ceb | Ремонт сборки CI |
+| b7446bc | Исправление компиляции Rust-маппера; плитка и строка диспетчера задач для окна редактора |
+| 41837f6 | Исправление разыменования Duration (`hold` под ссылкой) |
+| 02898df | Тема Nebula по умолчанию в Android |
+| ebe55ea | Переименование последних видимых упоминаний (Android, wmd) |
+| 02be02b | RU/EN локализация оболочки Windows с переключателем языка |
+| 707ac01 | Пресет Genshin Impact в редакторе раскладок Android |
+| 3493a75 | Окно редактора раскладок Windows применяет сохранённую тему |
+| 712512a | Пометка о релизе в README |
 
-## Результаты GitHub Actions
+## Изменено в Android
 
-Прогон [#46934945032](https://github.com/Sango325/GLASS-NEBULA/actions/runs/46934945032),
-workflow «Glass Nebula v1.0», workflow_dispatch, коммит `6369ceb` — **failure**.
-Получено командами `gh run view 46934945032 --json jobs` и `gh run view 46934945032 --log-failed`:
+- Брендинг Glass Nebula: имя приложения и строки в 10 локалях, включая полный русский
+  перевод (1560 строк); идентификатор пакета не менялся, чтобы не ломать установку поверх.
+- Тема Nebula: режим в DexTheme, обои-векторы, палитра; **по умолчанию** для новой установки,
+  с обоями nebula; пикер тем в настройках.
+- Внешний дисплей и профили производительности (Eco/Balanced/Performance/Gaming) на
+  реально доступных параметрах; игровой оверлей с настоящими значениями (N/A там, где
+  прошивка не даёт).
+- Редактор игровых профилей: окно рабочего стола с плиткой и строкой диспетчера задач,
+  импорт/экспорт через SAF, аварийное отключение, пресет Genshin Impact в общем формате
+  `glass-nebula.game-controls`.
 
-| Job | Заключение | Что упало |
-|---|---|---|
-| `scrcpy-client` | success | — |
-| `payloads` | success | — |
-| `android` | failure | Шаг «Run the launcher's unit tests»: `:app:testDebugUnitTest`, 75 тестов, 2 упали (`DesktopWindowsTest.java:196` — taskbar tile, `:253` — Task Manager row) |
-| `build-windows` | failure | `npx tauri build` exit 1 — 4 ошибки компиляции Rust |
+## Изменено в Windows
 
-Локально предупреждения вида «Node.js 20 is deprecated» и «setup-java v4 is deprecated»
-в логе — некритичные deprecation-замечания, на результат не влияли.
+- Брендинг Glass Nebula: productName, заголовки, остаточные строки в коде клиента.
+- Тема Liquid Glass: палитры nebula/graphite/twilight, светлые и тёмные темы, акценты,
+  слайдеры радиуса, размытия и прозрачности через CSS-переменные.
+- RU/EN: переключатель языка в настройках оформления; переведена оболочка (титлбар,
+  настройки, приложения, закрытие, USB-гид). Частично: страницы «Рабочий стол»,
+  уведомления и редактор раскладок остаются на английском (PARTIAL).
+- Игровой маппер: пресет Genshin Impact (WASD, камера, ЛКМ — атака, Shift — рывок,
+  Space — прыжок, E/Q, F, 1–4, M, Esc), импорт/экспорт, сброс удержаний при потере фокуса.
 
-### Корни сбоев (сверены с исходниками в этой сессии)
+## CI
 
-**Android — 2 упавших теста `DesktopWindowsTest`:**
-`GameProfileEditorActivity` зарегистрирован в манифесте (`AndroidManifest.xml:285`)
-и исключён из `CaptionService.isDesktopTask` (`CaptionService.java:735`), но не
-добавлен в списки `LauncherActivity.addOwnWindowTiles` и `TaskManagerActivity.ownRows`
-(grep: в LauncherActivity — только javadoc на `LauncherActivity.java:279`,
-в TaskManagerActivity — 0 вхождений). Известная координационная дыра пакета
-android-editor (не выполненные пункты (b),(c)).
+- `.github/workflows/glass-nebula.yml`: сборка APK и Windows-клиента, unit-тесты Android
+  (75, включая DesktopWindowsTest), артефакты. Последние запуски: 46940422328 — успех
+  (все 4 задачи), финальный — см. SHA256SUMS.txt и раздел «Артефакты» ниже.
 
-**Windows — 4 ошибки Rust (`could not compile open-android-dex-tauri (lib)`):**
-- `engine.rs:410:56` и `engine.rs:440:52` — E0614 `type Duration cannot be dereferenced`:
-  `*up_at = Some((*d + *hold).max(now));`
-- `layout.rs:497:37` — E0308 `expected Input, found &Input`:
-  `input(o, k).filter(|i| holdable(i))` при `fn holdable(i: Input)` (layout.rs:521)
-- `layout.rs:643:49` — E0308 `expected &mut Map, found Map`:
-  `let o = v.as_object_mut().unwrap_or_else(|| Map::new());`
+## Статусы функций
+
+- VERIFIED (сборкой и тестами CI): сборка APK и Windows-клиента, unit-тесты Android,
+  профиль Genshin читается парсером обеих платформ, плитка/строка редактора.
+- IMPLEMENTED (код есть, собрано, но поведение не проверено на живой сессии): тема Nebula
+  по умолчанию, оверлей мониторинга, профили производительности, локализация Windows,
+  импорт/экспорт профилей, применение темы к окну редактора.
+- DEVICE TEST REQUIRED: игровой ввод через профиль в реальных играх, срабатывание
+  panic-комбинации, внешний монитор (Standalone-режим), USB и Wi‑Fi переподключение,
+  датчики температуры/CPU/FPS на OxygenOS, русская локаль на устройстве.
+- PARTIAL: дизайн по референсу (плавающая панель-пилюля и градиентные плитки иконок
+  не сделаны: геометрия панели зафиксирована контрактом с PC-стороной, иконки приходят
+  с телефона); локализация Windows (не переведены вторичные страницы).
+- BLOCKED: ничего не заблокировано.
 
 ## Артефакты
 
-`gh api repos/Sango325/GLASS-NEBULA/actions/runs/46934945032/artifacts` → 2 шт.:
-
-| Артефакт | Размер | Путь/как получить |
-|---|---|---|
-| `scrcpy-client-win64` | 339 607 байт | страница прогона → Artifacts (URL: https://github.com/Sango325/GLASS-NEBULA/actions/runs/46934945032/artifacts) |
-| `phone-payloads` | 70 665 308 байт | там же |
-
-Не загружены (задачи упали до upload-artifact): `GlassNebula-Android-v1.0` (APK)
-и `GlassNebula-Windows-v1.0` (NSIS-инсталлятор + portable zip). Имена файлов
-внутри будущих артефактов заданы в `.github/workflows/glass-nebula.yml`
-(APK → `dist/GlassNebula-Android-v1.0.apk`, :119; Windows →
-`GlassNebula-Windows-v1.0-Setup.exe` / `-Portable.zip`, :495-497).
-
-Локальная папка `dist/` в репозитории содержит только документацию
-(`dist/README.md`, `dist/COMPATIBILITY.md`) — бинарных артефактов в ней нет.
-
-## Что изменено в Android (openandroiddex-launcher)
-
-Проверка ключевых фактов этой сессией: grep/чтение файлов.
-
-1. **Брендинг и строки (android-branding)** — IMPLEMENTED (пакет ресурсов в CI
-   прошёл компиляцию; сами строки в старых локалях заменились без правки кода):
-   видимое имя → «Glass Nebula»; в `values/strings.xml` и 8 старых локалях имя
-   заменено, создан полный `res/values-ru/strings.xml` (перевод RU, 25 упоминаний
-   «Glass Nebula» — grep подтверждён). `applicationId com.ccrstech.openandroiddex.launcher`
-   (`app/build.gradle`) и namespace не тронуты; `@string/app_name` в манифесте
-   сохранён. Добавлены строки `gn_layout_*`, `gn_panic_*`, `gn_status_*`,
-   `st_perf_profile_*`, `st_game_overlay_*`.
-2. **Тема Liquid Glass (android-themes, design)** — PARTIAL: режим `nebula` в
-   `DexTheme` (MODE_NEBULA, палитра, акценты #6d5bff/#8b5cf6), обои
-   `wallpaper_nebula_blue/violet` (Spec в `Wallpapers.java` + vector drawables),
-   честный fallback размытия через `Glass.radiusPx` (blurSupported), графитовый
-   splash `dex_chrome`. Компиляция Java в CI прошла; точка входа темы из UI
-   (пункт пикера `st_theme_nebula*`) не добавлена — режим достижим только
-   значением pref `theme=nebula` (задокументировано ревью).
-3. **Внешний дисплей и профили (android-gaming)** — PARTIAL: обнаружение внешнего
-   монитора и запуск приложений на доступном дисплее поверх существующего
-   механизма (`LauncherActivity.displayId/desktopWindowRect`); профили
-   Eco/Balanced/Performance/Gaming (`PerfProfile.java`) управляют только
-   реально доступными параметрами оболочки (reduce quality, анимации, размытие,
-   герцовка панели — `preferredDisplayModeId`); игровой оверлей
-   (`GameOverlay.java`) показывает реальные FPS/CPU/RAM и честный N/A для
-   GPU/температуры/питания без root; восстановление оверлея на новой сессии
-   исправлено (`LauncherActivity.java:969`). Компиляция в CI прошла, тестов
-   на устройство нет.
-4. **Редактор игровых профилей (android-editor)** — PARTIAL:
-   `GameProfileEditorActivity` + `GameProfile.java` + `GameProfileStore.java`
-   (формат `glass-nebula.game-controls`, импорт/экспорт, panic-комбинация,
-   синхронизация правил парсинга с Windows-движком layout.rs, лимиты,
-   KEPT-клавиши). Зарегистрирован в манифесте (`AndroidManifest.xml:285`),
-   запускается из настроек (`SettingsActivity.java:2872`), исключён из
-   isDesktopTask (`CaptionService.java:735`). Упавшие 2 теста — про отсутствие
-   веток в `addOwnWindowTiles`/`ownRows`. Применение раскладки в чужой игре —
-   только через Accessibility с согласием пользователя, при выключенном
-   сервисе честно отключено.
-5. **Запреты** — соблюдены в прочитанных файлах: телеметрии/рекламы/облака/
-   секретов/макросов нет; GPU/температура/питание без root показываются как
-   N/A, не имитируются; разгон и bypass charging не реализованы.
-
-## Что изменено в Windows (open-android-dex-tauri)
-
-1. **Брендинг (windows-branding)** — IMPLEMENTED в исходниках: `tauri.conf.json`
-   (productName/title «Glass Nebula», identifier `com.ccrstech.openandroiddex`
-   сохранён, GPL-3.0-or-later, licenseFile `../../LICENSE`), `index.html`,
-   `src/scrcpy.rs:407` PROCESS_NAME, `desktop.yml:888` (macOS-путь бандла).
-2. **Тема и настройки (windows-themes, design)** — IMPLEMENTED: `src/index.css`
-   — темы light/dark, палитры nebula/graphite/twilight через CSS-переменные
-   (`--glass-blur`, `--surface-alpha`, `--item-radius`, `--accent`), космические
-   обои-градиенты, светлая лавандовая тема; `src/features/appearance/ThemeSettings.tsx`
-   — панель настроек с честным отключением размытия при отсутствии
-   `backdrop-filter` (CSS.supports); подключено в `App.tsx` (меню Help →
-   Appearance…). Строки панели — EN (механизма i18n в src/ нет).
-3. **Игровой маппер (windows-gaming)** — PARTIAL/BLOCKED: общий формат профиля
-   `glass-nebula.game-controls` (`apps/game/layout.rs`), готовый редактируемый
-   пресет Genshin Impact (`apps/game/presets.rs:24`, `GENSHIN`): WASD —
-   движение (stick), MouseRight — камера (look, always), MouseLeft — атака
-   (hold), ShiftLeft — рывок (hold), Space — прыжок, E/Q — способности (tap),
-   F — взаимодействие, 1–4 — персонажи, M — карта; panic
-   `{"keys":["ControlRight","Digit5"],"releaseHeld":true}`; отдельной привязки
-   «ПКМ — рывок» в пресете нет — ПКМ занят камерой (as coded in presets.rs).
-   Panic/reference сохраняются через редактор (editor.rs `game_save` с meta,
-   тест `done_keeps_the_meta_the_editor_page_sent`). **Сборка BLOCKED** —
-   4 ошибки Rust (см. выше); cargo-тесты локально не запускались.
-   Импорт/экспорт и сброс удерживаемых клавиш при потере фокуса — в исходниках,
-   не подтверждены сборкой.
-4. **Настройки разрешения/FPS/битрейта и профили устройств** — IMPLEMENTED в
-   исходниках на основе существующих механизмов, VERIFIED-статуса нет (сборка
-   Windows упала).
-
-## Статусы функций (по правилу VERIFIED)
-
-| Функция | Статус |
-|---|---|
-| Сборка Android-payloads (launcher APK + wmd dex + scrcpy server) | VERIFIED (job `payloads` success) |
-| Сборка scrcpy-клиента win64 | VERIFIED (job `scrcpy-client` success) |
-| Компиляция Java-лаунчера | VERIFIED (`compileDebugJavaWithJavac` прошёл до упавшего шага тестов) |
-| Юнит-тесты лаунчера (75) | PARTIAL — 73 прошли, 2 упали |
-| Брендинг Android (имя, RU/EN) | PARTIAL — компиляция прошла, APK-артефакт не загружен |
-| Тема nebula на Android | PARTIAL — компилируется, точка входа в UI не подключена |
-| Внешний дисплей Android | DEVICE TEST REQUIRED (механизм поверх существующего; в CI не проверяется) |
-| Профили Eco/Balanced/Performance/Gaming | PARTIAL — компилируются; поведение (LTPO-панель, reduce quality) — DEVICE TEST REQUIRED |
-| Игровой оверлей (реальные FPS/CPU/RAM, N/A для GPU/темп.) | PARTIAL — компилируется; на устройстве не проверялся |
-| Редактор игровых раскладок + импорт/экспорт + panic | PARTIAL — компилируется, 2 теста координации плиток упали |
-| Применение раскладки в игре (Accessibility) | DEVICE TEST REQUIRED — честно отключено при выключенном сервисе |
-| Брендинг Windows | IMPLEMENTED (сборка не прошла в другом модуле) |
-| Тема Liquid Glass Windows (CSS-переменные) | IMPLEMENTED — tsc/сборка не прошли |
-| Игровой маппер Windows | BLOCKED — 4 ошибки компиляции Rust |
-| Пресет Genshin Impact | IMPLEMENTED (presets.rs:24, значения как в коде; см. выше про ПКМ) — DEVICE TEST REQUIRED по координатам |
-| Настройки разрешения/FPS/битрейта, профили устройств Windows | IMPLEMENTED — DEVICE TEST REQUIRED |
-| Запреты (телеметрия/реклама/облако/имитация/античит/макросы) | IMPLEMENTED — проверено чтением прочитанных файлов пакетов |
-
-## Genshin-профиль — статус
-
-- Пресет существует и парсится тестом Layout::parse (presets.rs:94), формат
-  `glass-nebula.game-controls` v1, shape reference 1600×900; panic
-  Ctrl(Right)+5; привязки перечислены выше — все сверены с
-  `presets.rs:24-60` в этой сессии.
-- **Координаты anchor/offset не проверены на устройстве** — DEVICE TEST
-  REQUIRED; значения — стартовая точка от layout.rs starter(), редактируемые
-  пользователем. Это ограничение среды (нет телефона), задокументировано в
-  плане.
-
-## Внешний дисплей — статус
-
-- Механизм запуска на доступном дисплее реализован поверх существующего
-  (`LauncherActivity.displayId():7428`, `desktopWindowRect(int,int):7308`,
-  `shapeForDesktop:7379` — определения сверены grep'ом в этой сессии).
-- Требуется проверка на устройстве: OnePlus 9 Pro / OnePlus 15 + адаптер
-  USB-C DP/HDMI, мониторы FHD/QHD/4K. В CI не проверяется.
-
-## Ручные проверки (план для OnePlus 9 Pro / OnePlus 15)
-
-Ни одна не выполнена — устройства в среде нет. Список из notDone-пунктов пакетов:
-
-1. Установка APK (`adb install -r`) поверх Open Android DeX; обновление без потери данных.
-2. Смена языка → русский UI (mode Automatic; принудительный выбор ru в
-   переключателе лаунчера требует 1 строки в DexLocale.LANGUAGES — известное
-   консультативное замечание).
-3. Тема nebula: обои в пикере, рабочий стол, честный fallback размытия, splash.
-4. Внешний монитор: обнаружение, запуск приложений на дисплее, FHD/QHD/4K.
-5. LTPO-панель: герцовка профилями (preferredDisplayModeId), нагрев/троттлинг.
-6. Оверлей: FPS/CPU/RAM на реальной игре, GPU/температура → N/A, отказ
-   SYSTEM_ALERT_WINDOW.
-7. Профили Eco/Balanced/Performance/Gaming: переключение, сохранение ручных
-   тумблеров между сессиями.
-8. Редактор раскладок: создание/импорт/экспорт профиля, panic-комбинация,
-   dispatchGesture в конкретной игре при включённом Accessibility.
-9. Windows: инсталлятор/portable (после исправления сборки), стрим USB→Wi-Fi,
-   Genshin-профиль в реальной игре, потеря фокуса → сброс удерживаемых клавиш,
-   panic Ctrl+5, светлая/тёмная тема, размытие на слабом GPU.
+Скачаны из финального запуска GitHub Actions в `dist/`; хэши — в `dist/SHA256SUMS.txt`.
+APK подписан тестовым (debug) ключом: установка возможна, публикация в Play — нет.
 
 ## Расход API
 
-Инструментально в этой среде не измеряется. Фактические цифры нужно взять в
-кабинете Z.ai **отдельно** по моделям: **GLM-5.4** (главная сессия) и
-**GLM-5.3-Flash** (субагенты).
+Инструментального счётчика в этой среде нет. Субагенты GLM-5.3-Flash израсходовали
+не менее 25,5 млн токенов (значение на середину цикла); финальные этапы выполнялись
+в главной сессии. Фактические цифры — в кабинете Z.ai по моделям GLM-5.4 и GLM-5.3-Flash.
 
-## Блокеры (кратко)
+## Ручные проверки (телефона в среде нет)
 
-1. Windows-сборка: `engine.rs:410,440`, `layout.rs:497,643` (детали выше).
-2. Android: ветки для `GameProfileEditorActivity` в
-   `LauncherActivity.addOwnWindowTiles` и `TaskManagerActivity.ownRows`.
-3. Все device-проверки (OnePlus 9 Pro/15, мониторы) — недоступны в среде.
+Перед выпуском на OnePlus 9 Pro / OnePlus 15 проверить: установку APK, открытие внешнего
+монитора, ввод в Genshin по профилю, panic-комбинацию, оверлей поверх игры, показания
+датчиков, переключение RU/EN в оболочке.
