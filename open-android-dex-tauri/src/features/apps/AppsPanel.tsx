@@ -6,6 +6,7 @@ import { THIS_COMPUTER } from "../../lib/host";
 import type { DeviceInfo } from "../../lib/types";
 import { Icon } from "../../ui/Icon";
 import { deviceName } from "../desktop/model";
+import { useT } from "../../lib/i18n";
 
 /**
  * The phone's apps, here — the window's Apps tab (src-tauri/src/apps).
@@ -96,6 +97,7 @@ export function AppsPanel({
   const [opening, setOpening] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const attempt = useRef(0);
+  const t = useT();
   const [appsFirst, setAppsFirst] = useState(opensAppsOnConnect);
 
   const refresh = useCallback(() => {
@@ -165,7 +167,7 @@ export function AppsPanel({
     });
     const unProblem = listen<{ pkg: string; label: string; message: string }>("apps:problem", ({ payload }) => {
       setOpening((o) => (o === payload.pkg ? null : o));
-      say(`${payload.label} couldn't open`, "bad", payload.message);
+      say(`${payload.label} ${t("couldn't open")}`, "bad", payload.message);
     });
     return () => {
       unWin.then((f) => f());
@@ -205,7 +207,7 @@ export function AppsPanel({
       invoke("apps_open", { serial, pkg: a.pkg, device: device ? deviceName(device) : null }).catch((e) => {
         setOpening(null);
         logError(`apps: opening ${a.pkg}: ${String(e)}`);
-        say(`${a.label} couldn't open`, "bad", String(e));
+        say(`${a.label} ${t("couldn't open")}`, "bad", String(e));
       });
       // An Android app's window shows at once; a Linux app's when the app maps it,
       // which a big one can take a few seconds to.
@@ -247,13 +249,13 @@ export function AppsPanel({
     // A pinned app clicked with the phone away: it is named, and opens once the phone is here.
     const waiting = pending.map((p) => p.label).join(", ");
     return (
-      <Centered icon="phone" title={waiting ? `Connect your phone to open ${waiting}` : "Connect your phone to see its apps"}>
-        Plug it into {THIS_COMPUTER}, or connect over Wi‑Fi on the Desktop tab.{" "}
+      <Centered icon="phone" title={waiting ? `${t("Connect your phone to open")} ${waiting}` : t("Connect your phone to see its apps")}>
+        {`${t("Plug it into")} ${THIS_COMPUTER}, ${t("or connect over Wi‑Fi on the Desktop tab.")}`}{" "}
         {pending.length === 1
-          ? `${waiting} opens in a window of its own as soon as your phone is here.`
+          ? `${waiting} ${t("opens in a window of its own as soon as your phone is here.")}`
           : pending.length > 1
-            ? "They open in windows of their own as soon as your phone is here."
-            : "Its apps appear here, and each one opens in a window of its own."}
+            ? t("They open in windows of their own as soon as your phone is here.")
+            : t("Its apps appear here, and each one opens in a window of its own.")}
       </Centered>
     );
   }
@@ -262,37 +264,37 @@ export function AppsPanel({
     <div className="flex min-h-full flex-col px-6 pb-8 pt-5">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="heading text-[17px]">Apps on {deviceName(device)}</h1>
-          <p className="caption mt-0.5">Each app opens in a window of its own. Close it and the app is back on your phone.</p>
+          <h1 className="heading text-[17px]">{`${t("Apps on")} ${deviceName(device)}`}</h1>
+          <p className="caption mt-0.5">{t("Each app opens in a window of its own. Close it and the app is back on your phone.")}</p>
         </div>
         <label className="relative">
           <Icon name="search" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-4)]" />
           <input
             ref={search}
             className="field w-[220px] pl-9"
-            placeholder="Search apps"
+            placeholder={t("Search apps")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") setQuery("");
               if (e.key === "Enter" && shown.length > 0) launch(shown[0]);
             }}
-            aria-label="Search your phone's apps"
+            aria-label={t("Search your phone's apps")}
           />
         </label>
       </div>
 
       {load.kind === "loading" || load.kind === "idle" ? (
-        <Centered spinner title="Getting your apps…">
-          The first time takes a moment while your phone gets ready.
+        <Centered spinner title={t("Getting your apps…")}>
+          {t("The first time takes a moment while your phone gets ready.")}
         </Centered>
       ) : load.kind === "failed" ? (
-        <Centered icon="alert" title="Your phone's apps didn't load" action={{ label: "Try again", onClick: refresh }}>
+        <Centered icon="alert" title={t("Your phone's apps didn't load")} action={{ label: t("Try again"), onClick: refresh }}>
           {load.message}
         </Centered>
       ) : shown.length === 0 ? (
-        <Centered icon="search" title={`Nothing called “${query.trim()}”`}>
-          Try another name.
+        <Centered icon="search" title={`${t("Nothing called “")}${query.trim()}”`}>
+          {t("Try another name.")}
         </Centered>
       ) : (
         <>
@@ -305,14 +307,14 @@ export function AppsPanel({
               onClick={() => launch(a)}
               title={
                 (a.kind === "linux" ? `${a.label} (Linux)` : a.label) +
-                (counts[a.pkg] ? ` · ${counts[a.pkg]} notification${counts[a.pkg] === 1 ? "" : "s"}` : "")
+                (counts[a.pkg] ? ` · ${counts[a.pkg]} ${t(counts[a.pkg] === 1 ? "notification" : "notifications")}` : "")
               }
               data-open={openPkgs.has(a.pkg) || undefined}
             >
               <span className="app-icon">
                 {a.icon ? <img src={a.icon} alt="" draggable={false} /> : <span className="app-icon-blank" />}
                 {a.kind === "linux" && (
-                  <span className="app-badge" title="Linux app">
+                  <span className="app-badge" title={t("Linux app")}>
                     <Icon name="terminal" size={10} strokeWidth={2.2} />
                   </span>
                 )}
@@ -340,8 +342,8 @@ export function AppsPanel({
             }}
           />
           <span>
-            <span className="heading block text-[12.5px]">Open my apps here when my phone connects</span>
-            <span className="caption block">Instead of the desktop. You can still open the desktop from the Desktop tab.</span>
+            <span className="heading block text-[12.5px]">{t("Open my apps here when my phone connects")}</span>
+            <span className="caption block">{t("Instead of the desktop. You can still open the desktop from the Desktop tab.")}</span>
           </span>
         </label>
         </>

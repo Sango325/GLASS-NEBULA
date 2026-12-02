@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { IS_MAC, TITLEBAR_LEAD } from "../lib/host";
+import { useT } from "../lib/i18n";
 import { Icon } from "./Icon";
 import { Segmented } from "./kit";
 
@@ -35,6 +36,7 @@ export function TitleBar({
   desktopBusy?: boolean;
 }) {
   const win = getCurrentWindow();
+  const t = useT();
   return (
     <header data-tauri-drag-region="deep" className="titlebar">
       <div className={`pointer-events-none flex min-w-0 flex-1 items-center gap-2 ${TITLEBAR_LEAD}`}>
@@ -43,15 +45,15 @@ export function TitleBar({
         {phone && <div className="pointer-events-auto flex min-w-0">{phone}</div>}
       </div>
       <Segmented
-        label="Sections"
+        label={t("Sections")}
         className="segmented-nav"
         value={tab}
         onChange={onTab}
         options={[
-          { value: "desktop", label: "Desktop", icon: "laptop", busy: desktopBusy && tab !== "desktop" },
-          { value: "apps", label: "Apps", icon: "apps" },
-          { value: "linux", label: "Linux", icon: "terminal" },
-          { value: "photos", label: "Photos", icon: "image" },
+          { value: "desktop", label: t("Desktop"), icon: "laptop", busy: desktopBusy && tab !== "desktop" },
+          { value: "apps", label: t("Apps"), icon: "apps" },
+          { value: "linux", label: t("Linux"), icon: "terminal" },
+          { value: "photos", label: t("Photos"), icon: "image" },
         ]}
       />
       <div className={`flex flex-1 items-center justify-end gap-1 ${IS_MAC ? "pr-2.5" : ""}`}>
@@ -59,10 +61,10 @@ export function TitleBar({
         {menu}
         {!IS_MAC && (
           <div className="ml-1 flex self-stretch">
-            <button className="caption-btn" onClick={() => win.minimize()} title="Minimize" aria-label="Minimize">
+            <button className="caption-btn" onClick={() => win.minimize()} title={t("Minimize")} aria-label={t("Minimize")}>
               <Icon name="minus" size={14} strokeWidth={1.3} />
             </button>
-            <button className="caption-btn close" onClick={() => win.close()} title="Close" aria-label="Close">
+            <button className="caption-btn close" onClick={() => win.close()} title={t("Close")} aria-label={t("Close")}>
               <Icon name="x" size={14} strokeWidth={1.3} />
             </button>
           </div>

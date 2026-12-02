@@ -7,6 +7,7 @@ import type { DeviceInfo } from "../../lib/types";
 import { Icon } from "../../ui/Icon";
 import { Dialog } from "../../ui/kit";
 import { deviceName } from "../desktop/model";
+import { tr, useLang, useT, type Lang } from "../../lib/i18n";
 
 /** What quitting now would end, as the Rust side reads it (quit.rs). */
 interface Open {
@@ -18,10 +19,12 @@ interface Open {
 }
 
 /** "Clock", "Clock and Maps", "Clock, Maps and Chrome", "Clock, Maps, Chrome and 2 more". */
-export function listOf(names: string[], most = 3): string {
+export function listOf(names: string[], most = 3, lang?: Lang): string {
+  const and = lang === undefined ? "and" : tr(lang, "and");
+  const more = lang === undefined ? "more" : tr(lang, "more");
   if (names.length <= 1) return names[0] ?? "";
-  if (names.length <= most) return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `${names.slice(0, most).join(", ")} and ${names.length - most} more`;
+  if (names.length <= most) return `${names.slice(0, -1).join(", ")} ${and} ${names[names.length - 1]}`;
+  return `${names.slice(0, most).join(", ")} ${and} ${names.length - most} ${more}`;
 }
 
 /**
@@ -39,6 +42,8 @@ export function ClosePrompt({ devices }: { devices: DeviceInfo[] }) {
   const [closing, setClosing] = useState(false);
   const showing = useRef(false);
   const keep = useRef<HTMLButtonElement>(null);
+  const [lang] = useLang();
+  const t = useT();
 
   useEffect(() => {
     const un = listen<Open>("app:close-asked", (e) => {
@@ -80,40 +85,40 @@ export function ClosePrompt({ devices }: { devices: DeviceInfo[] }) {
   const phone = (serial: string) => {
     const d = devices.find((x) => x.serial === serial);
     const name = d ? deviceName(d) : "";
-    return !name || name === "Your phone" ? "your phone" : name;
+    return !name || name === "Your phone" ? t("your phone") : name;
   };
 
   const rows: { icon: "laptop" | "apps" | "terminal"; text: string }[] = [];
   if (asked) {
     if (asked.desktops.length) {
       const names = [...new Set(asked.desktops.map(phone))];
-      rows.push({ icon: "laptop", text: `DeX on ${listOf(names)}` });
+      rows.push({ icon: "laptop", text: `${t("DeX on")} ${listOf(names, 3, lang)}` });
     }
-    if (asked.apps.length) rows.push({ icon: "apps", text: listOf(asked.apps) });
-    if (asked.linuxDesktops === 1) rows.push({ icon: "terminal", text: "Linux's desktop" });
-    else if (asked.linuxDesktops > 1) rows.push({ icon: "terminal", text: `${asked.linuxDesktops} Linux desktops` });
+    if (asked.apps.length) rows.push({ icon: "apps", text: listOf(asked.apps, 3, lang) });
+    if (asked.linuxDesktops === 1) rows.push({ icon: "terminal", text: t("Linux's desktop") });
+    else if (asked.linuxDesktops > 1) rows.push({ icon: "terminal", text: `${asked.linuxDesktops} ${t("Linux desktops")}` });
   }
   const some = rows.length > 1 || (asked?.apps.length ?? 0) > 1 || (asked?.desktops.length ?? 0) > 1;
 
   return (
     <Dialog
       open={asked !== null}
-      title="Close Glass Nebula?"
+      title={t("Close Glass Nebula?")}
       onDismiss={keepOpen}
       initialFocus={keep}
       nudge={nudge}
       actions={
         <>
           <button ref={keep} type="button" className="btn btn-secondary" onClick={keepOpen} disabled={closing}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button type="button" className="btn btn-danger" onClick={() => answer(true)} disabled={closing}>
-            {closing ? "Closing…" : "Close"}
+            {closing ? t("Closing…") : t("Close")}
           </button>
         </>
       }
     >
-      <p>{some ? "These close with it:" : "This closes with it:"}</p>
+      <p>{some ? t("These close with it:") : t("This closes with it:")}</p>
       <ul className="dialog-list">
         {rows.map((r) => (
           <li key={r.icon}>
@@ -123,11 +128,10 @@ export function ClosePrompt({ devices }: { devices: DeviceInfo[] }) {
         ))}
       </ul>
       <p className="dialog-note">
-        To keep {some ? "them" : "it"} running,{" "}
+        {t(some ? "To keep them running," : "To keep it running,")}{" "}
         <button type="button" className="link" onClick={minimize} disabled={closing}>
-          minimize this window
-        </button>{" "}
-        instead.
+          {t("minimize this window.")}
+        </button>
       </p>
     </Dialog>
   );

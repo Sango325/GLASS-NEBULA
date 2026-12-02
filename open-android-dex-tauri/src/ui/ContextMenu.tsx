@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "./Icon";
+import { useT } from "../lib/i18n";
 
 /** One line of the window's right-click menu. */
 export interface ContextAction {
@@ -28,6 +29,7 @@ export function ContextMenu({ actions }: { actions: () => Promise<ContextAction[
   /** Where the list ended up once measured: never off the window's edge. */
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  const t = useT();
   const ask = useRef(actions);
   ask.current = actions;
   /** Which opening is the current one: an older one's answer, arriving late, is dropped. */
@@ -107,7 +109,7 @@ export function ContextMenu({ actions }: { actions: () => Promise<ContextAction[
     <div
       ref={list}
       role="menu"
-      aria-label="Actions here"
+      aria-label={t("Actions here")}
       tabIndex={-1}
       onKeyDown={walk}
       className="menu card-raised"

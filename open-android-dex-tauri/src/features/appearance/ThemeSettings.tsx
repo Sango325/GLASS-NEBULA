@@ -3,6 +3,7 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { load, type Store } from "@tauri-apps/plugin-store";
 import { Icon } from "../../ui/Icon";
 import { Segmented } from "../../ui/kit";
+import { useLang, useT } from "../../lib/i18n";
 
 /**
  * The settings surface for the design system in index.css.
@@ -232,27 +233,44 @@ export function ThemeSettings({
   onChange: (patch: Partial<Appearance>) => void;
   blurSupported: boolean;
 }) {
+  const t = useT();
+  const [lang, setLang] = useLang();
   return (
     <div className="flex flex-col gap-5">
-      {/* Light and dark, through color-scheme and the root blocks. */}
+      {/* The interface language: EN or RU, remembered for the whole app. */}
       <section className="flex flex-col gap-2">
-        <p className="section-label">Theme</p>
+        <p className="section-label">{t("Language")}</p>
         <Segmented
           role="radiogroup"
-          label="Theme"
+          label={t("Language")}
+          value={lang}
+          onChange={setLang}
+          options={[
+            { value: "en" as const, label: "English" },
+            { value: "ru" as const, label: "Русский" },
+          ]}
+        />
+      </section>
+
+      {/* Light and dark, through color-scheme and the root blocks. */}
+      <section className="flex flex-col gap-2">
+        <p className="section-label">{t("Theme")}</p>
+        <Segmented
+          role="radiogroup"
+          label={t("Theme")}
           value={appearance.theme}
           onChange={(theme) => onChange({ theme })}
           options={[
-            { value: "dark", label: "Dark" },
-            { value: "light", label: "Light" },
+            { value: "dark", label: t("Dark") },
+            { value: "light", label: t("Light") },
           ]}
         />
       </section>
 
       {/* Canvas palettes, rooted in index.css under data-palette. */}
       <section className="flex flex-col gap-2">
-        <p className="section-label">Palette</p>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Palette">
+        <p className="section-label">{t("Palette")}</p>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("Palette")}>
           {PALETTES.map((p) => {
             const on = appearance.palette === p.id;
             return (
@@ -269,8 +287,8 @@ export function ThemeSettings({
                   className="h-7 w-full rounded-[var(--r-sm)] shadow-[inset_0_0_0_1px_var(--line-2)]"
                   style={{ background: p.swatch }}
                 />
-                <span className="choice-title">{p.label}</span>
-                <span className="choice-hint">{p.hint}</span>
+                <span className="choice-title">{t(p.label)}</span>
+                <span className="choice-hint">{t(p.hint)}</span>
               </button>
             );
           })}
@@ -279,8 +297,8 @@ export function ThemeSettings({
 
       {/* The one accent the whole app mixes down from. */}
       <section className="flex flex-col gap-2">
-        <p className="section-label">Accent</p>
-        <div className="flex items-center gap-2.5" role="radiogroup" aria-label="Accent">
+        <p className="section-label">{t("Accent")}</p>
+        <div className="flex items-center gap-2.5" role="radiogroup" aria-label={t("Accent")}>
           {ACCENTS.map((a) => {
             const on = appearance.accent === a.color;
             return (
@@ -289,8 +307,8 @@ export function ThemeSettings({
                 type="button"
                 role="radio"
                 aria-checked={on}
-                aria-label={a.label}
-                title={a.label}
+                aria-label={t(a.label)}
+                title={t(a.label)}
                 onClick={() => onChange({ accent: a.color })}
                 className="flex h-8 w-8 items-center justify-center rounded-[var(--r-md)] transition-transform duration-150 hover:scale-105"
                 style={{
@@ -309,7 +327,7 @@ export function ThemeSettings({
 
       {/* The radius the whole ladder steps from. */}
       <Slider
-        label="Corner radius"
+        label={t("Corner radius")}
         value={appearance.itemRadius}
         range={RADIUS_RANGE}
         suffix="px"
@@ -319,7 +337,7 @@ export function ThemeSettings({
       {/* The glass. 0 is off; a webview that cannot blur is off regardless. */}
       <section className="flex flex-col gap-2.5">
         <Slider
-          label="Glass blur"
+          label={t("Glass blur")}
           value={appearance.glassBlur}
           range={BLUR_RANGE}
           suffix="px"
@@ -329,16 +347,13 @@ export function ThemeSettings({
         {!blurSupported ? (
           <div className="callout">
             <Icon name="info" size={14} />
-            <span>
-              This webview draws no backdrop blur, so the glass keeps only its tint and translucency.
-              The value is kept for a webview that can.
-            </span>
+            <span>{t("This webview draws no backdrop blur, so the glass keeps only its tint and translucency. The value is kept for a webview that can.")}</span>
           </div>
         ) : (
-          <p className="caption">0 turns the blur off — glass without it, on weak machines.</p>
+          <p className="caption">{t("0 turns the blur off — glass without it, on weak machines.")}</p>
         )}
         <Slider
-          label="Surface translucency"
+          label={t("Surface translucency")}
           value={appearance.surfaceAlpha}
           range={ALPHA_RANGE}
           step={0.005}

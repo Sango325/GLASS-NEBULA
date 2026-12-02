@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { LangProvider } from "./lib/i18n";
 import { DesktopRouter } from "./features/remote/DesktopRouter";
 import { PhoneWindow } from "./features/remote/phone/PhoneWindow";
 import { GameEditor } from "./features/game/GameEditor";
@@ -23,13 +24,17 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     {desktop ? (
       <DesktopRouter phoneId={desktop} />
     ) : game ? (
-      <GameEditor id={game} />
+      <LangProvider>
+        <GameEditor id={game} />
+      </LangProvider>
     ) : pmos ? (
       <PmosDesktop id={pmos} />
     ) : phone ? (
       <PhoneWindow phoneId={phone} />
     ) : (
-      <App />
+      <LangProvider>
+        <App />
+      </LangProvider>
     )}
   </React.StrictMode>,
 );

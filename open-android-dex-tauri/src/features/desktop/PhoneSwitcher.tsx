@@ -2,6 +2,7 @@ import type { DeviceInfo, PmosPhone } from "../../lib/types";
 import { Icon } from "../../ui/Icon";
 import { Menu, MenuItem } from "../../ui/kit";
 import { deviceName, readyPhones, routeName, samePhone } from "./model";
+import { useT } from "../../lib/i18n";
 
 /**
  * The phone in use, in the titlebar: the one the Desktop page offers to open
@@ -27,14 +28,15 @@ export function PhoneSwitcher({
   pmosChosen: boolean;
   onChoosePmos: () => void;
 }) {
+  const t = useT();
   const phones = readyPhones(devices);
   if (phones.length + (pmos ? 1 : 0) < 2) return null;
-  const pmosName = pmos?.name || "postmarketOS phone";
+  const pmosName = pmos?.name || t("postmarketOS phone");
   const name = pmosChosen ? pmosName : current ? deviceName(current) : "";
   if (!name) return null;
   return (
     <Menu
-      label="Phones"
+      label={t("Phones")}
       align="left"
       trigger={({ open, toggle, ref }) => (
         // min-w-0: in a narrow window the name shortens with "…" short of the tabs; the whole of it on hover.
@@ -44,7 +46,7 @@ export function PhoneSwitcher({
           onClick={toggle}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={`Phone in use: ${name}`}
+          aria-label={`${t("Phone in use")}: ${name}`}
           title={name}
         >
           <Icon name="phone" size={14} className="shrink-0" />
@@ -55,7 +57,7 @@ export function PhoneSwitcher({
     >
       {(close) => (
         <>
-          <p className="menu-label">Use this phone</p>
+          <p className="menu-label">{t("Use this phone")}</p>
           {phones.map((d) => (
             <MenuItem
               key={d.serial}
