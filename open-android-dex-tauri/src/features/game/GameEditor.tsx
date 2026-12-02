@@ -29,6 +29,7 @@ import {
   type ProfileMeta,
 } from "./model";
 import { GENSHIN, NOTE } from "./presets";
+import { useAppearance } from "../appearance/ThemeSettings";
 import { decodeStill } from "./still";
 
 /**
@@ -49,6 +50,7 @@ const MAX_FILE = 64 * 1024;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function GameEditor({ id }: { id: string }) {
+  useAppearance();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [controls, setControls] = useState<Control[]>([]);
