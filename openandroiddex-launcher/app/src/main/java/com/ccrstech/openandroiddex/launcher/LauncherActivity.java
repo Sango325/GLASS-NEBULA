@@ -275,6 +275,16 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
     }
 
     /**
+     * The same desktop, for the shell's other windows to launch through —
+     * {@link PerfProfile#choose} and {@link GameProfileEditorActivity#open}
+     * ask the launcher to apply a panel mode and to shape a desktop window,
+     * both of which need the launcher's own window rather than the caller's.
+     */
+    static LauncherActivity liveLauncher() {
+        return liveDesktop();
+    }
+
+    /**
      * The live desktop, for {@link LinuxWindows}: the window a Linux app's
      * task is started from, on this display, with this display's shape.
      */
@@ -757,6 +767,8 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
 
     /** Shared by the tray gauge and the Task Manager — see {@link SysStats}. */
     SysStats sysStats;
+    /** The game overlay's monitor card, while it is up — see {@link GameOverlay}. */
+    private GameOverlay gameOverlay;
     private TextView[] perfLabels;
     private ProgressBar[] perfBars;
     private View perfGaugeView;
@@ -823,6 +835,27 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
                 maybeOfferTouchpad();
                 return;
             }
+            // Glass Nebula: a profile applies its preset by WRITING the dials
+            // it covers (Reduce quality, blur), and those writes' own
+            // broadcasts do the shell repaint below. The panel-rate half is
+            // applied here, once, in the same breath.
+            if (DexPrefs.KEY_PERF_PROFILE.equals(key)) {
+                // The one broadcast a CHANGED profile choice sends: put its
+                // dials (Reduce quality, blur) and its panel mode in place.
+                // The Settings finish applies them directly too — every write
+                // here is change-guarded and the panel request is idempotent,
+                // so the double apply is.
+                PerfProfile.apply(LauncherActivity.this,
+                        PerfProfile.stored(LauncherActivity.this));
+                return;
+            }
+            // The game overlay is an overlay WINDOW, not part of the view
+            // tree: it is taken down and put back here rather than by the
+            // rebuild that other settings trigger.
+            if (DexPrefs.KEY_GAME_OVERLAY.equals(key)) {
+                refreshGameOverlay();
+                return;
+            }
             if (!DexPrefs.affectsShell(key)) return;        // a desktop-app setting
             if (DexPrefs.KEY_LANGUAGE.equals(key) || "*".equals(key)) {
                 // Resources were resolved against the old locale in
@@ -843,7 +876,18 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
 
     private final android.hardware.display.DisplayManager.DisplayListener displayListener =
             new android.hardware.display.DisplayManager.DisplayListener() {
-                @Override public void onDisplayAdded(int displayId) {}
+                /**
+                 * A display arriving — a monitor plugged in, or the desktop
+                 * display reconnecting after a cable or hub glitch. Refresh
+                 * the shell's view of where it is: if the task already moved
+                 * onto the new display, the metrics moved with it; if not,
+                 * this finds nothing changed and costs one read. The remove
+                 * and change halves below cover the other directions.
+                 */
+                @Override
+                public void onDisplayAdded(int displayId) {
+                    maybeRebuildForDisplay();
+                }
                 /**
                  * The display the shell was built for, gone while the shell is on
                  * another: the taskbar went with it (see refreshDisplayMetrics). On
@@ -887,6 +931,7 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         rememberBaseDpi(getIntent());
         reapplyDensity();
         reapplyPerfMode();
+        reapplyPerfProfile();
         reapplyPointerSpeed();
         // before buildUi — the desktop grid rebuilds its widget views from
         // these on every reload()
@@ -915,6 +960,13 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         releaseOrphanedAdd();
         buildUi();
         setupTaskbar();
+        // After setupTaskbar, which builds sysStats: the card's first tick
+        // would otherwise read a null sampler and show RAM/CPU/FPS as N/A for
+        // its first second. The setting is an ordinary pref — it survives the
+        // session, so the card comes back with it, exactly as the taskbar
+        // itself does rather than waiting for a broadcast that never comes
+        // (DexPrefs.put is a no-op for a value that is already stored).
+        refreshGameOverlay();
         // After the dock, which is what its button reports into.
         restorePad();
         // Posted, and late: this is a flyout anchored to the dock, and onCreate
@@ -1209,6 +1261,8 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         }
         if (transferHud != null) transferHud.detach();
         if (shotHud != null) shotHud.detach();
+        // Same as the HUDs above: an overlay window nobody could dismiss.
+        if (gameOverlay != null) gameOverlay.detach();
         if (live != null && live.get() == this) live = null;
         // never end a session — or a recreate — with a detour task standing
         // on the display, waiting for a desktop that is going away
@@ -1344,6 +1398,42 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
     }
 
     /**
+     * Re-ask the chosen profile's panel refresh mode, for the same reason
+     * {@link #reapplyPerfMode()} re-asks for the animation scales: a panel
+     * mode is window state, and nothing but a fresh shell restores what the
+     * platform put back at the end of the last session. The profile's dial
+     * prefs are ordinary prefs and survived — they are NOT re-written here,
+     * so a "Reduce quality" the user switched back off by hand stays off
+     * (see PerfProfile's class doc). Costs one panel-mode request.
+     */
+    private void reapplyPerfProfile() {
+        // The panel-rate half only. The dial prefs (Reduce quality, blur)
+        // survived as ordinary prefs, and re-writing them here would silently
+        // undo whatever the user re-dialled by hand since the last choice —
+        // see PerfProfile's class doc.
+        PerfProfile.applyPanelMode(this);
+    }
+
+    /**
+     * Put the game overlay up or take it down, to match the setting. Asked
+     * from the settings receiver (the toggle and the card's own ✕), from
+     * {@link #rebuildShell()} — a new theme means the card is built again
+     * against it, exactly like the HUDs above — and from nothing else.
+     */
+    void refreshGameOverlay() {
+        if (gameOverlay != null) {
+            gameOverlay.detach();
+            gameOverlay = null;
+        }
+        if (isFinishing() || isDestroyed()) return;
+        if (!DexPrefs.getBool(this, DexPrefs.KEY_GAME_OVERLAY, DexPrefs.DEF_GAME_OVERLAY)) return;
+        gameOverlay = GameOverlay.show(this);
+        if (gameOverlay == null && overlaysUsable()) {
+            DexLog.step("overlay", "game overlay could not attach");
+        }
+    }
+
+    /**
      * Ask the PC for the pointer speed again, for the same reason
      * {@link #reapplyPerfMode()} asks for the animation scales.
      *
@@ -1440,9 +1530,19 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
             shotHud.detach();
             shotHud = null;
         }
+        // The game overlay is an overlay WINDOW of its own: a rebuild would
+        // leave it in the old palette, so it goes down HERE — before the
+        // theme it was painted in is replaced — ...
+        if (gameOverlay != null) {
+            gameOverlay.detach();
+            gameOverlay = null;
+        }
         detachTaskbar();
         buildUi();
         setupTaskbar();
+        // ... and comes back after setupTaskbar has (re)built sysStats, so its
+        // first tick reads a live sampler instead of a second of N/A.
+        refreshGameOverlay();
         // The pad and the pointer are windows of their own — buildUi cannot
         // reach them, so a palette or density change would leave the touchpad
         // painted in the shell's last theme until it was toggled off and on.
@@ -3340,8 +3440,12 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         }
     }
 
-    /** The phone panel's fastest refresh rate: the most frames a second the desktop can get. */
-    private int panelTopRate() {
+    /**
+     * The phone panel's fastest refresh rate: the most frames a second the
+     * desktop can get. Package-visible because the game overlay shows it as
+     * its own Hz row — deliberately a different figure from SysStats.fps.
+     */
+    int panelTopRate() {
         int top = 60;
         try {
             android.hardware.display.DisplayManager displays =

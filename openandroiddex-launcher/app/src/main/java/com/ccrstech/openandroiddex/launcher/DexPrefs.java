@@ -122,6 +122,22 @@ final class DexPrefs {
      */
     static final String KEY_PERF = "perf_mode";
     static final boolean DEF_PERF = false;
+    /**
+     * Glass Nebula performance profile: one of {@link PerfProfile#ALL} —
+     * "eco" | "balanced" | "performance" | "gaming".
+     *
+     * A profile is a PRESET, not a separate layer: applying it writes the same
+     * switches this file already holds ({@link #KEY_PERF}, and for Gaming the
+     * blur dial) and asks for a panel refresh mode of its own — see
+     * {@link PerfProfile#apply}. Nothing here reaches beyond the shell: no
+     * clock changes, no charging bypass, nothing the platform does not offer
+     * an ordinary app.
+     */
+    static final String KEY_PERF_PROFILE = "perf_profile";
+    static final String DEF_PERF_PROFILE = PerfProfile.BALANCED;
+    /** Game overlay: the small live FPS/CPU/RAM card over the desktop. */
+    static final String KEY_GAME_OVERLAY = "game_overlay";
+    static final boolean DEF_GAME_OVERLAY = false;
 
     // ── Language & font ──
     /** BCP-47 tag, or "" to follow the phone. */
@@ -319,6 +335,8 @@ final class DexPrefs {
     static final int DEF_TRANSPARENCY = 20;
     static final int DEF_ROUNDING = 50;
     static final String DEF_WALLPAPER = "midnight";
+    /** What Glass Nebula mode opens on — see {@link #wallpaper}. */
+    static final String DEF_NEBULA_WALLPAPER = "nebula_blue";
     /** What Paper mode opens on — see {@link #wallpaper}. */
     static final String DEF_PAPER_WALLPAPER = "deckle";
     /** What the Windows 11 shell opens on, dark and light — see {@link #wallpaper}. */
@@ -614,6 +632,8 @@ final class DexPrefs {
         String def;
         if (THEME_PAPER.equals(theme)) {
             def = DEF_PAPER_WALLPAPER;
+        } else if (DexTheme.MODE_NEBULA.equals(theme)) {
+            def = DEF_NEBULA_WALLPAPER;
         } else if (win11(ctx)) {
             // Bloom is the backdrop the Windows 11 shell was drawn against, and
             // it comes in the two values that theme does.

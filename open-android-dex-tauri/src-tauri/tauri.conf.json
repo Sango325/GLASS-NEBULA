@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Open Android DeX",
+  "productName": "Glass Nebula",
   "version": "0.3.37",
   "identifier": "com.ccrstech.openandroiddex",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Open Android DeX",
+        "title": "Glass Nebula",
         "width": 720,
         "height": 640,
         "minWidth": 600,
@@ -50,7 +50,7 @@
     "license": "GPL-3.0-or-later",
     "licenseFile": "../../LICENSE",
     "homepage": "https://github.com/dotnetdreamer/open-android-dex",
-    "shortDescription": "A real Android desktop for Windows, macOS and Linux",
-    "longDescription": "A real Android desktop on Windows, macOS and Linux - taskbar, freeform windows, widgets, plus Ubuntu and Docker on the phone itself."
+    "shortDescription": "Glass Nebula - a real Android desktop for Windows, macOS and Linux",
+    "longDescription": "Glass Nebula - a real Android desktop on Windows, macOS and Linux - taskbar, freeform windows, widgets, plus Ubuntu and Docker on the phone itself."
   }
 }

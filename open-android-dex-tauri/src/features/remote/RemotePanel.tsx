@@ -306,7 +306,7 @@ export function RemotePanel({ devices }: { devices: DeviceInfo[] }) {
                       disabled={tooOld}
                       title={
                         tooOld
-                          ? "Update Open Android DeX on the phone to open its desktop from here"
+                          ? "Update Glass Nebula on the phone to open its desktop from here"
                           : "Open the phone's Linux desktop in a window — F11 for full screen"
                       }
                     >
@@ -358,7 +358,7 @@ export function RemotePanel({ devices }: { devices: DeviceInfo[] }) {
                   </div>
                 )}
                 {tooOld && (
-                  <p className="caption mt-2.5">Update Open Android DeX on the phone to open its desktop from here.</p>
+                  <p className="caption mt-2.5">Update Glass Nebula on the phone to open its desktop from here.</p>
                 )}
               </article>
             );

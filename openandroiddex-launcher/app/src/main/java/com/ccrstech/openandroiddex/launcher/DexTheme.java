@@ -19,7 +19,16 @@ final class DexTheme {
 
     private static DexTheme cached;
 
-    /** "dark" | "light" | "paper". */
+    /**
+     * The Glass Nebula theme mode, stored in {@link DexPrefs#KEY_THEME} beside
+     * "dark" | "light" | "paper". Named here rather than in {@link DexPrefs}
+     * because the palette lives in this class: the stored string passes
+     * straight through {@link DexPrefs#theme}, and this is the only reader
+     * that has to branch on it.
+     */
+    static final String MODE_NEBULA = "nebula";
+
+    /** "dark" | "light" | "paper" | {@link #MODE_NEBULA}. */
     final String mode;
     /**
      * True when surfaces are dark and ink is light — Paper counts, its olive
@@ -29,6 +38,13 @@ final class DexTheme {
     final boolean dark;
     /** Paper mode: surfaces carry a grain, see {@link PaperTexture}. */
     final boolean paper;
+    /**
+     * Glass Nebula mode: the cosmic palette below, matte glass over a deep
+     * violet nebula. Like Paper it is a finish rather than a light/dark
+     * choice, so it wins under either shell — and it is a DARK surface, which
+     * {@link #dark} has to count.
+     */
+    final boolean nebula;
     /**
      * The Windows 11 shell is selected — see {@link DexPrefs#KEY_SHELL}.
      *
@@ -69,6 +85,14 @@ final class DexTheme {
     final int textDim;
     final int textFaint;
     final int accent;
+    /**
+     * Glass Nebula's second accent — the violet to {@link #accent}'s blue.
+     * Everything that already reads {@link #accent} keeps working unchanged;
+     * this is for surfaces that want the pair (selection vs. focus, one series
+     * of a chart against another). Every mode carries a value so a reader never
+     * has to check the mode first.
+     */
+    final int accentViolet;
     final int accentSoft;
     final int divider;
     final int hover;
@@ -82,7 +106,8 @@ final class DexTheme {
     private DexTheme(Context ctx) {
         mode = DexPrefs.theme(ctx);
         paper = DexPrefs.THEME_PAPER.equals(mode);
-        dark = paper || !DexPrefs.THEME_LIGHT.equals(mode);
+        nebula = MODE_NEBULA.equals(mode);
+        dark = paper || nebula || !DexPrefs.THEME_LIGHT.equals(mode);
         win11 = DexPrefs.win11(ctx);
         paperTexture = DexPrefs.getString(ctx, DexPrefs.KEY_PAPER_TEXTURE,
                 DexPrefs.DEF_PAPER_TEXTURE);
@@ -141,6 +166,35 @@ final class DexTheme {
             danger = 0xFFe08363;
             positive = 0xFFb6c98f;
             deskText = 0xFFf2ecd8;
+            accentViolet = 0xFFc9b8f5;
+        } else if (nebula) {
+            // Glass Nebula: deep violet ground under the nebula's own accents —
+            // the matte glass the shell is named for. Nothing is pure black: a
+            // violet-tinted dark keeps the glass reading as a material rather
+            // than a hole, and every surface sits a step apart so the
+            // transparency slider has somewhere to go. The accent pair is the
+            // reference's own: #6d5bff blue for the ordinary, #8b5cf6 violet
+            // for the special. Ink is white held at about 90% alpha — legible
+            // over the blooms, never stark.
+            backdrop = 0xFF150b2e;
+            window = 0xFF1a1138;
+            cardSolid = 0xFF251947;
+            panelSolid = 0xFF140c2c;
+            barSolid = 0xFF170f34;
+            caption = 0xFF160e31;
+            text = 0xE6FFFFFF;
+            textDim = 0xCCFFFFFF;
+            textFaint = 0x8CFFFFFF;
+            accent = 0xFF6d5bff;
+            accentViolet = 0xFF8b5cf6;
+            accentSoft = 0x1f6d5bff;
+            divider = 0x1AFFFFFF;
+            hover = 0x14FFFFFF;
+            ripple = 0x66FFFFFF;
+            field = 0x14FFFFFF;
+            danger = 0xFFff5c5c;
+            positive = 0xFF4ade80;
+            deskText = 0xE6FFFFFF;
         } else if (win11 && dark) {
             // Windows 11's own dark values: the Mica base at #202020, cards a
             // step above it, and the light-blue accent the platform switches
@@ -163,6 +217,7 @@ final class DexTheme {
             danger = 0xFFff99a4;
             positive = 0xFF6ccb5f;
             deskText = 0xFFffffff;
+            accentViolet = 0xFFb39bff;
         } else if (win11) {
             // And its light values: #F3F3F3 everywhere the system paints Mica,
             // near-white cards over it, ink at #1A1A1A rather than black.
@@ -184,6 +239,7 @@ final class DexTheme {
             danger = 0xFFc42b1c;
             positive = 0xFF0f7b0f;
             deskText = 0xFF1a1a1a;
+            accentViolet = 0xFF8b5cf6;
         } else if (dark) {
             backdrop = 0xFF0b0d10;
             window = 0xFF0d1117;
@@ -203,25 +259,31 @@ final class DexTheme {
             danger = 0xFFff5c5c;
             positive = 0xFF4ade80;
             deskText = 0xFFe7ecf3;
+            accentViolet = 0xFFa78bfa;
         } else {
-            backdrop = 0xFFeef1f6;
-            window = 0xFFf6f8fb;
+            // Light, in lavender: the same scheme held up to the light, its
+            // surfaces tinted toward the violet family and its accents the
+            // Glass Nebula pair, so light reads as this design's daytime
+            // rather than a generic blue-on-grey.
+            backdrop = 0xFFefeef9;
+            window = 0xFFf5f4fc;
             cardSolid = 0xFFffffff;
-            panelSolid = 0xFFf3f5f9;
-            barSolid = 0xFFf7f9fc;
-            caption = 0xFFe8ecf3;
-            text = 0xFF101828;
-            textDim = 0xFF475467;
-            textFaint = 0xFF667085;
-            accent = 0xFF1668dc;
-            accentSoft = 0x1F1668dc;
-            divider = 0x1A101828;
-            hover = 0x14101828;
-            ripple = 0x33101828;
-            field = 0x0F101828;
+            panelSolid = 0xFFf2f0fa;
+            barSolid = 0xFFf7f6fc;
+            caption = 0xFFe9e7f6;
+            text = 0xFF221c3f;
+            textDim = 0xFF4e4874;
+            textFaint = 0xFF6c668e;
+            accent = 0xFF6d5bff;
+            accentSoft = 0x1F6d5bff;
+            accentViolet = 0xFF8b5cf6;
+            divider = 0x1A221c3f;
+            hover = 0x14221c3f;
+            ripple = 0x33221c3f;
+            field = 0x0F221c3f;
             danger = 0xFFd92d20;
             positive = 0xFF15803d;
-            deskText = 0xFF101828;
+            deskText = 0xFF221c3f;
         }
     }
 

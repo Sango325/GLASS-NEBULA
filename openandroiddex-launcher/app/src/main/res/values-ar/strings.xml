@@ -26,7 +26,7 @@
         <item quantity="one">تطبيق واحد %d</item>
         <item quantity="other">%d تطبيقات</item>
     </plurals>
-    <string name="caption_service_description">يرسم شريط العنوان على نوافذ سطح المكتب. يحتاج Open Android DeX إلى ذلك لوضع شريط داخل كل نافذة؛ وهو لا يقرأ محتوى النوافذ ولا ينقله.</string>
+    <string name="caption_service_description">يرسم شريط العنوان على نوافذ سطح المكتب. يحتاج Glass Nebula إلى ذلك لوضع شريط داخل كل نافذة؛ وهو لا يقرأ محتوى النوافذ ولا ينقله.</string>
 
     <string name="st_title">إعدادات DeX</string>
     <string name="st_search">البحث في الإعدادات</string>
@@ -142,7 +142,7 @@
     <string name="st_icons_medium">متوسطة</string>
     <string name="st_icons_large">كبيرة</string>
     <string name="st_home_app">تطبيق الشاشة الرئيسية</string>
-    <string name="st_home_app_yes">Open Android DeX</string>
+    <string name="st_home_app_yes">Glass Nebula</string>
     <string name="st_home_app_yes_sub">زر الشاشة الرئيسية وإيماءة السحب لأعلى يعودان إلى سطح المكتب.</string>
     <string name="st_home_app_no">مشغّل الهاتف</string>
     <string name="st_home_app_no_sub">زر الشاشة الرئيسية وإيماءة السحب لأعلى يغادران سطح المكتب. اضغط للتغيير.</string>
@@ -253,7 +253,7 @@
     <string name="st_scope_cursor">الفأرة والمؤشر</string>
     <string name="st_scope_display">حجم العرض واللغة</string>
     <string name="st_resources">موارد التطوير</string>
-    <string name="st_res_repo">Open Android DeX على GitHub</string>
+    <string name="st_res_repo">Glass Nebula على GitHub</string>
     <string name="st_res_repo_sub">تطبيق سطح المكتب والمشغّل وخادم النوافذ</string>
     <string name="st_res_daemon">مصدر خادم النوافذ</string>
     <string name="st_res_daemon_sub">خدمة shell-uid التي تقف خلف أشرطة العناوين</string>
@@ -291,7 +291,7 @@
     <string name="lx_pad_reverse">عكسي</string>
     <string name="lx_pad_foot">الماوس أو لوحة المفاتيح الموصولة بالهاتف تعمل كالمعتاد دائمًا.</string>
     <string name="lx_pad_no_overlay">تحتاج لوحة اللمس إذنًا بالعرض فوق التطبيقات الأخرى.</string>
-    <string name="lx_pad_no_service">لا يمكن للمؤشر النقر حتى تُفعّل Open Android DeX في إمكانية الوصول.</string>
+    <string name="lx_pad_no_service">لا يمكن للمؤشر النقر حتى تُفعّل Glass Nebula في إمكانية الوصول.</string>
     <string name="lx_pad_failed">تعذّر فتح لوحة اللمس.</string>
 
     <string name="tp_channel">لوحة اللمس</string>
@@ -324,7 +324,7 @@
 
     <!-- Phone: who owns the Home button -->
     <string name="lx_home_title">إعادة زر الشاشة الرئيسية إلى هنا؟</string>
-    <string name="lx_home_body">زر الشاشة الرئيسية وإيماءة السحب لأعلى يذهبان إلى مشغّل الهاتف، فمغادرة التطبيق تعني مغادرة سطح المكتب. اجعل Open Android DeX تطبيق الشاشة الرئيسية ليعودا إلى هنا. زر الرجوع يفعل ذلك أصلًا.</string>
+    <string name="lx_home_body">زر الشاشة الرئيسية وإيماءة السحب لأعلى يذهبان إلى مشغّل الهاتف، فمغادرة التطبيق تعني مغادرة سطح المكتب. اجعل Glass Nebula تطبيق الشاشة الرئيسية ليعودا إلى هنا. زر الرجوع يفعل ذلك أصلًا.</string>
     <string name="lx_home_set">تعيينه كشاشة رئيسية</string>
     <string name="lx_home_not_now">ليس الآن</string>
     <string name="lx_home_no_chooser">لا توجد في هذا الهاتف شاشة لاختيار تطبيق الشاشة الرئيسية.</string>
@@ -547,7 +547,7 @@
     <string name="wb_new_code_done">تم تعيين رمز جديد — وتم إنهاء جلسات كل المتصلين</string>
     <string name="wb_allow_control">السماح بالتحكم</string>
     <string name="wb_allow_control_sub">تتحول النقرات إلى لمسات وتذهب الكتابة إلى الحقل الذي عليه التركيز. عند الإيقاف تبقى شاشة للعرض فقط.</string>
-    <string name="wb_control_needs_service">يحتاج التحكم إلى خدمة إمكانية الوصول في Open Android DeX، وهي متوقفة. فعّلها من الإعدادات ← إمكانية الوصول.</string>
+    <string name="wb_control_needs_service">يحتاج التحكم إلى خدمة إمكانية الوصول في Glass Nebula، وهي متوقفة. فعّلها من الإعدادات ← إمكانية الوصول.</string>
     <string name="wb_allow_files">السماح بالملفات</string>
     <string name="wb_allow_files_sub">تصفّح الهاتف ونزّل منه، وأفلت الملفات على الصفحة لإرسالها إلى هنا.</string>
     <string name="wb_files_limited">بدون إذن الوصول إلى كل الملفات، تستطيع الصفحة إرسال الملفات إلى مجلد التنزيلات فقط، ولا تستطيع تصفّح التخزين.</string>
@@ -687,8 +687,8 @@
     <string name="rm_code_title">اكتب هذا الرمز على الكمبيوتر</string>
     <string name="rm_code_preparing">جارٍ تجهيز رمز…</string>
     <string name="rm_code_expires">تنتهي صلاحيته خلال %1$s</string>
-    <string name="rm_code_how_app">على الكمبيوتر، افتح تطبيق Open Android DeX، وانتقل إلى علامة التبويب Linux، واكتب الرمز الظاهر أعلاه.</string>
-    <string name="rm_code_how_cli">تطبيق Open Android DeX غير موجود على الكمبيوتر؟ اكتب هذا الأمر في الطرفية على الكمبيوتر: dexremote pair %1$s</string>
+    <string name="rm_code_how_app">على الكمبيوتر، افتح تطبيق Glass Nebula، وانتقل إلى علامة التبويب Linux، واكتب الرمز الظاهر أعلاه.</string>
+    <string name="rm_code_how_cli">تطبيق Glass Nebula غير موجود على الكمبيوتر؟ اكتب هذا الأمر في الطرفية على الكمبيوتر: dexremote pair %1$s</string>
     <string name="rm_cancel">إلغاء</string>
     <string name="rm_paired_ok">تمت إضافة %1$s، ويمكنه الآن الاتصال بلينكس على هذا الهاتف.</string>
     <string name="rm_paired_how">للاتصال، افتح الطرفية على الكمبيوتر الذي أضفته للتو واكتب:</string>
@@ -743,9 +743,9 @@
     <string name="sc_copied">تم النسخ إلى حافظة %s</string>
     <string name="sc_copied_hint">الصقه هناك.</string>
     <string name="sc_none_title">لا يوجد كمبيوتر متصل</string>
-    <string name="sc_none_body">افتح Open Android DeX على الكمبيوتر وصِل هذا الهاتف، ثم أرسل مرة أخرى.</string>
+    <string name="sc_none_body">افتح Glass Nebula على الكمبيوتر وصِل هذا الهاتف، ثم أرسل مرة أخرى.</string>
     <string name="sc_silent_title">لم يستجب الكمبيوتر</string>
-    <string name="sc_silent_body">تأكد من أن Open Android DeX لا يزال مفتوحًا هناك، ثم حاول مرة أخرى.</string>
+    <string name="sc_silent_body">تأكد من أن Glass Nebula لا يزال مفتوحًا هناك، ثم حاول مرة أخرى.</string>
     <string name="sc_off">«إرسال إلى الكمبيوتر» متوقف على %s</string>
     <string name="sc_failed">لم يصل</string>
     <string name="sc_failed_lost">انقطع الاتصال بـ %s. أرسله مرة أخرى.</string>
@@ -915,7 +915,7 @@
     <string name="ln_killed_why_pc">على الأرجح أغلقه أندرويد. فهو يغلق بعض البرامج العاملة في الخلفية عندما تشغّل التطبيقات أكثر من 32 منها على الهاتف كله، ولينكس وحده يستخدم معظمها.</string>
     <string name="ln_killed_switch">لمنع ذلك، فعّل «إيقاف قيود العمليات الثانوية» في خيارات المطوّر.</string>
     <string name="ln_killed_switch_pc">لمنع ذلك، فعّل «إيقاف قيود العمليات الثانوية» في خيارات المطوّر على الهاتف.</string>
-    <string name="ln_killed_connect">لمنع ذلك، صِل هذا الهاتف ببرنامج Open Android DeX على كمبيوتر، فهو يوقف هذا الحد.</string>
+    <string name="ln_killed_connect">لمنع ذلك، صِل هذا الهاتف ببرنامج Glass Nebula على كمبيوتر، فهو يوقف هذا الحد.</string>
     <string name="ln_killed_off_now">هذا الحد متوقف الآن على هذا الهاتف.</string>
     <string name="ln_dev_options">خيارات المطوّر</string>
     <!-- GPT review 2 (2026-11-19). ln_remove_*: an uninstall that stopped with files it could not delete (LinuxService.uninstall keeps the removing marker; the Linux window, the home screen and a notification say so, with Try again). %1$s is a size, as Settings writes it. hm_term_remove_failed follows "rm: " in the home screen's terminal. ln_step_reset_failed: a Reinstall that could not move the old container aside. ln_step_skip_body_app and ln_shared_grant_body_app: LinuxOnDroid's words where the desktop's point at things it does not have (the tile's right-click menu, a desktop that restarts); %1$s in the first is hm_inside_add. -->
@@ -939,7 +939,7 @@
     <string name="hm_limit_vendor">في بعض هواتف سامسونج وغيرها يحمل هذا الخيار اسمًا آخر. وفي أندرويد 12 و13 يوجد لدى بعضها ضمن Feature flags باسم settings_enable_monitor_phantom_procs، وعليك إيقافه. ابحث في خيارات المطوّر عن «العمليات» أو «phantom».</string>
     <string name="hm_limit_keep_on">اترك خيارات المطوّر مفعّلة: إيقافها يعيد تشغيل الحد.</string>
     <string name="hm_limit_no_switch">لا يوجد هذا الخيار في هاتفك؟</string>
-    <string name="hm_limit_computer">صِل الهاتف ببرنامج Open Android DeX على كمبيوتر وسيوقف الحد عنك. أو شغّل هذه الأوامر عبر adb، من كمبيوتر أو على الهاتف عبر تصحيح الأخطاء اللاسلكي:</string>
+    <string name="hm_limit_computer">صِل الهاتف ببرنامج Glass Nebula على كمبيوتر وسيوقف الحد عنك. أو شغّل هذه الأوامر عبر adb، من كمبيوتر أو على الهاتف عبر تصحيح الأخطاء اللاسلكي:</string>
     <string name="hm_limit_commands_note">الأول يمنع أندرويد من التراجع عن الثاني بعد إعادة التشغيل. والثالث يوقف الحد تمامًا، بدءًا من أندرويد 12L.</string>
     <string name="hm_limit_open_dev">فتح خيارات المطوّر</string>
     <string name="hm_limit_open_about">فتح حول الهاتف</string>
@@ -1214,8 +1214,8 @@
     <string name="em_chg_wifi_back">عاد الهاتف إلى شبكة Wi-Fi</string>
     <string name="em_chg_lan_new">عنوان آخر من عناوين الهاتف جديد</string>
     <string name="em_chg_up">المتصفحات تصل إلى الهاتف مجددًا</string>
-    <string name="em_chg_remote_on">الوصول عن بُعد مفعّل: أجهزة الكمبيوتر التي أضفتها في Open Android DeX تصل إلى الهاتف</string>
-    <string name="em_chg_remote_off">الوصول عن بُعد متوقف: أجهزة الكمبيوتر التي تستخدم Open Android DeX لا تصل إلى الهاتف</string>
+    <string name="em_chg_remote_on">الوصول عن بُعد مفعّل: أجهزة الكمبيوتر التي أضفتها في Glass Nebula تصل إلى الهاتف</string>
+    <string name="em_chg_remote_off">الوصول عن بُعد متوقف: أجهزة الكمبيوتر التي تستخدم Glass Nebula لا تصل إلى الهاتف</string>
     <string name="em_route_down">LinuxOnDroid لا يعمل على الهاتف، لذا لا يصل أي متصفح إلى الهاتف. على شخص عند الهاتف أن يفتح LinuxOnDroid</string>
     <string name="em_route_port">تطبيق آخر على الهاتف يستخدم المنفذ %1$d، لذا لا يصل أي متصفح إلى الهاتف. إعادة تشغيل الهاتف تحرّر المنفذ عادةً</string>
     <string name="em_route_failed">لا يستطيع الهاتف إدخال المتصفحات الآن</string>
@@ -1230,8 +1230,8 @@
     <string name="em_also_at">عنوان عبر %1$s</string>
     <string name="em_sign_in">تسجيل الدخول دون رمز</string>
     <string name="em_sign_in_life">يعمل مرة واحدة، لمدة 24 ساعة</string>
-    <string name="em_sec_computers">أجهزة الكمبيوتر التي تستخدم Open Android DeX</string>
-    <string name="em_computers_on">أجهزة الكمبيوتر التي أضفتها في Open Android DeX تصل إلى هذا الهاتف أينما كان الهاتف، دون كتابة أي شيء</string>
+    <string name="em_sec_computers">أجهزة الكمبيوتر التي تستخدم Glass Nebula</string>
+    <string name="em_computers_on">أجهزة الكمبيوتر التي أضفتها في Glass Nebula تصل إلى هذا الهاتف أينما كان الهاتف، دون كتابة أي شيء</string>
     <string name="em_computers_down">أجهزة الكمبيوتر التي أضفتها لا تصل إلى الهاتف الآن، لأن LinuxOnDroid لا يعمل على الهاتف</string>
     <string name="em_sec_how">كيف تسجّل الدخول</string>
     <string name="em_how_link">على الكمبيوتر، افتح رابط تسجيل دخول من هذه الرسالة، ثم اضغط Sign in. كل رابط يعمل مرة واحدة، لمدة 24 ساعة، وروابط الرسالة التالية تحل محل روابط هذه الرسالة.</string>

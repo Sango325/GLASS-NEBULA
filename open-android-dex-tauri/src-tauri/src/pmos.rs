@@ -479,7 +479,7 @@ pub async fn pmos_pair(app: AppHandle, user: String, password: String) -> Result
     if arch != "aarch64" {
         hang_up(&ssh).await;
         return Err(format!(
-            "This phone's processor ({}) isn't supported yet: Open Android DeX works with 64-bit ARM phones.",
+            "This phone's processor ({}) isn't supported yet: Glass Nebula works with 64-bit ARM phones.",
             if arch.is_empty() { "unknown" } else { arch }
         ));
     }
@@ -769,13 +769,13 @@ async fn deploy(ssh: &Handle<Pin>) -> Result<(), String> {
         );
         let ran = run(ssh, &put, Some(HELPER), Duration::from_secs(60)).await?;
         if ran.code != Some(0) {
-            return Err(format!("Couldn't put Open Android DeX's helper on the phone: {}", ran.err.trim()));
+            return Err(format!("Couldn't put Glass Nebula's helper on the phone: {}", ran.err.trim()));
         }
     }
     if !home.is_empty() {
         let exec = HELPER_PATH.replace("$HOME", &home);
         let entry = format!(
-            "[Desktop Entry]\nType=Application\nName=Open Android DeX\n\
+            "[Desktop Entry]\nType=Application\nName=Glass Nebula\n\
              Comment=Shows this phone's desktop on a computer\nExec={exec}\nNoDisplay=true\n\
              X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1,org_kde_kwin_fake_input\n"
         );

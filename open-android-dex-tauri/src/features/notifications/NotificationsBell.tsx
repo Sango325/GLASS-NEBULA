@@ -277,7 +277,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
             <div key={p.phone} className="callout callout-warn">
               <Icon name="alert" size={16} />
               <div className="min-w-0 flex-1 select-text">
-                <p>{p.name || "Your phone"} didn't let Open Android DeX read notifications</p>
+                <p>{p.name || "Your phone"} didn't let Glass Nebula read notifications</p>
                 {p.message && <p className="mt-1 text-[11.5px] opacity-75">{p.message}</p>}
               </div>
             </div>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Glass Nebula's blue-keyed backdrop, registered in Wallpapers.java as
+  "nebula_blue". Drawn to match the painted Spec entry beside it: deep space
+  running from indigo down to violet, a blue cloud breathing over the upper
+  left, a bright magenta core burning through right of centre, violet rising
+  from below, and a soft rim vignette. Scales to any display size — the
+  viewport stretches to the surface's bounds.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="160dp"
+    android:height="90dp"
+    android:viewportWidth="1600"
+    android:viewportHeight="900">
+
+    <!-- deep space ground, indigo top → violet bottom -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="560" android:endY="900"
+                android:startColor="#FF0F0A2E"
+                android:centerColor="#FF1B1044"
+                android:endColor="#FF2A1563" />
+        </aapt:attr>
+    </path>
+
+    <!-- the blue cloud, upper left -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="384" android:centerY="252"
+                android:gradientRadius="1138"
+                android:startColor="#666D5BFF"
+                android:endColor="#006D5BFF" />
+        </aapt:attr>
+    </path>
+
+    <!-- the bright magenta core, right of centre -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="1184" android:centerY="522"
+                android:gradientRadius="808"
+                android:startColor="#66D946EF"
+                android:endColor="#00D946EF" />
+        </aapt:attr>
+    </path>
+
+    <!-- violet rising from the bottom -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="992" android:centerY="720"
+                android:gradientRadius="955"
+                android:startColor="#778B5CF6"
+                android:endColor="#008B5CF6" />
+        </aapt:attr>
+    </path>
+
+    <!-- the faint lavender far bloom -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="640" android:centerY="90"
+                android:gradientRadius="734"
+                android:startColor="#33C4B5FD"
+                android:endColor="#00C4B5FD" />
+        </aapt:attr>
+    </path>
+
+    <!-- rim vignette, falling in from the lit corner's opposite -->
+    <path android:pathData="M0,0H1600V900H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="608" android:centerY="306"
+                android:gradientRadius="1052"
+                android:startColor="#000A0718"
+                android:centerColor="#000A0718"
+                android:endColor="#660A0718" />
+        </aapt:attr>
+    </path>
+</vector>

@@ -18,6 +18,14 @@ use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
 pub const FORMAT: &str = "open-android-dex.game-controls";
+/// The one format Glass Nebula shares with the phone's side (the profile
+/// contract): the same controls, with the optional fields below — a stick's
+/// or a look area's `deadzone`, a button's `holdMs` and `chord`, and the
+/// game-wide `panic` combination — and its own header (`meta`) instead of
+/// `app`. Files of either name read; this computer writes the shared one.
+pub const GLASS_FORMAT: &str = "glass-nebula.game-controls";
+/// What a Glass Nebula file says it came from.
+pub const BASED_ON: &str = "open-android-dex.game-controls@1";
 pub const VERSION: u64 = 1;
 /// A file larger than this is no layout.
 pub const MAX_BYTES: usize = 64 * 1024;
@@ -139,12 +147,19 @@ pub enum LookBy {
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Control {
-    /// Four keys moving one finger about a centre; `size` is its radius, in shorter sides.
-    Stick { at: At, size: f32, up: Option<Input>, left: Option<Input>, down: Option<Input>, right: Option<Input> },
-    /// One spot.
-    Button { at: At, key: Option<Input>, press: Press },
+    /// Four keys moving one finger about a centre; `size` is its radius, in
+    /// shorter sides. `deadzone` is the share of the travel ignored at the
+    /// centre; the keys of a keyboard have no halfway point, so on this
+    /// computer it is kept for the shared file and changes nothing here.
+    Stick { at: At, size: f32, deadzone: f32, up: Option<Input>, left: Option<Input>, down: Option<Input>, right: Option<Input> },
+    /// One spot. `hold_ms` is the least its finger stays down once pressed (0:
+/// [`HOLD_MIN`], while the key is held); `chord` are the keys pressed
+/// together with its own — the button is down only while all of them are.
+    Button { at: At, key: Option<Input>, press: Press, hold_ms: u32, chord: Vec<Input> },
     /// An area the mouse drags a finger across; `w`, `h` in shorter sides, `at` its centre.
-    Look { at: At, w: f32, h: f32, by: LookBy, key: Option<Input>, speed: f32 },
+    /// `deadzone` is the part of its half size at its centre where movement
+    /// is not sent — the small drifts of a resting hand stay in it.
+    Look { at: At, w: f32, h: f32, by: LookBy, key: Option<Input>, speed: f32, deadzone: f32 },
 }
 
 impl Control {
@@ -158,7 +173,8 @@ impl Control {
     pub fn inputs(&self) -> Vec<Input> {
         match self {
             Control::Stick { up, left, down, right, .. } => [*up, *left, *down, *right].into_iter().flatten().collect(),
-            Control::Button { key, .. } | Control::Look { key, .. } => key.iter().copied().collect(),
+            Control::Button { key, chord, .. } => key.iter().copied().chain(chord.iter().copied()).collect(),
+            Control::Look { key, .. } => key.iter().copied().collect(),
         }
     }
 }
@@ -194,6 +210,17 @@ impl Shape {
     }
 }
 
+/// An emergency combination: while the controls are on, holding all of its
+/// keys at once turns them off and lets go of everything (mod.rs, `run` — a
+/// window's blur does the same for a lost keyboard; this is the hand's own).
+/// Only keys: the windows' held set keeps keys alone (mod.rs, `hold`), so a
+/// mouse button in the file would never be recognised.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Panic {
+    pub keys: Vec<Input>,
+    pub release_held: bool,
+}
+
 /// One game's file.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Layout {
@@ -201,6 +228,11 @@ pub struct Layout {
     pub name: String,
     pub wide: Option<Vec<Control>>,
     pub tall: Option<Vec<Control>>,
+    /// The editor's reference snapshot, from a shared file: nothing this
+    /// computer needs (a control's place counts from the picture's shape),
+    /// kept so a file comes back as it came.
+    pub reference: Option<(u32, u32)>,
+    pub panic: Option<Panic>,
     /// This computer's: the controls were on when that game's window last had them.
     pub on: bool,
     /// This computer's: the warning was read and accepted for this game.
@@ -219,7 +251,7 @@ impl Refused {
     pub fn sentence(self) -> &'static str {
         match self {
             Refused::NotControls => "That file isn't a set of game controls.",
-            Refused::Newer => "That file was made by a newer version of Open Android DeX.",
+            Refused::Newer => "That file was made by a newer version of Glass Nebula.",
         }
     }
 }
@@ -254,49 +286,130 @@ impl Layout {
 
     pub fn from_value(v: &Value) -> Result<Layout, Refused> {
         let o = v.as_object().ok_or(Refused::NotControls)?;
-        if o.get("format").and_then(Value::as_str) != Some(FORMAT) {
-            return Err(Refused::NotControls);
+        let glass = o.get("format").and_then(Value::as_str);
+        match glass {
+            Some(f) if f == FORMAT || f == GLASS_FORMAT => {}
+            _ => return Err(Refused::NotControls),
         }
+        let glass = glass == Some(GLASS_FORMAT);
         match o.get("v").and_then(Value::as_u64) {
             Some(VERSION) => {}
             Some(n) if n > VERSION => return Err(Refused::Newer),
             _ => return Err(Refused::NotControls),
         }
-        let app = o.get("app").and_then(Value::as_object);
-        let text = |k: &str| app.and_then(|a| a.get(k)).and_then(Value::as_str).unwrap_or("").to_string();
+        // The shared file names the game in `meta`; the older one, in `app`.
+        let text = |k: &str| {
+            let src = if glass { o.get("meta").and_then(Value::as_object) } else { o.get("app").and_then(Value::as_object) };
+            src.and_then(|a| a.get(k)).and_then(Value::as_str).unwrap_or("").to_string()
+        };
+        let reference = o
+            .get("meta")
+            .and_then(|m| m.get("screen"))
+            .and_then(|s| s.get("reference"))
+            .and_then(Value::as_object)
+            .and_then(|r| {
+                let (w, h) = (r.get("w")?.as_u64()?, r.get("h")?.as_u64()?);
+                Some((u32::try_from(w).ok()?, u32::try_from(h).ok()?))
+            });
+        let panic = o.get("panic").and_then(Value::as_object).and_then(panic_from);
         let shapes = o.get("shapes").and_then(Value::as_object).ok_or(Refused::NotControls)?;
-        let read = |k: &str| shapes.get(k).map(|s| controls_from(s.get("controls")));
+        let read = |k: &str| shapes.get(k).map(controls_of);
         let local = o.get("local").and_then(Value::as_object);
         let flag = |k: &str| local.and_then(|l| l.get(k)).and_then(Value::as_bool).unwrap_or(false);
         Ok(Layout {
-            pkg: text("pkg"),
+            pkg: pkg_of(o, glass),
             name: text("name"),
             wide: read("wide").filter(|c| !c.is_empty()),
             tall: read("tall").filter(|c| !c.is_empty()),
+            reference,
+            panic,
             on: flag("on"),
             warned: flag("warned"),
         })
     }
 
-    /// The file, with or without this computer's own part.
+    /// The file, with or without this computer's own part — as the shared
+    /// Glass Nebula profile, so it goes to the phone's side and back.
     pub fn to_value(&self, with_local: bool) -> Value {
         let mut shapes = Map::new();
         for (name, c) in [("wide", &self.wide), ("tall", &self.tall)] {
             if let Some(c) = c.as_ref().filter(|c| !c.is_empty()) {
-                shapes.insert(name.into(), json!({ "controls": c.iter().map(control_to).collect::<Vec<_>>() }));
+                let mut s = Map::new();
+                for kind in ["stick", "look", "button"] {
+                    let list: Vec<Value> = c
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, c)| kind_of(c) == kind)
+                        .map(|(i, c)| to_contract(c, kind, i))
+                        .collect();
+                    if !list.is_empty() {
+                        s.insert(kind.into(), Value::Array(list));
+                    }
+                }
+                shapes.insert(name.into(), Value::Object(s));
             }
         }
+        let mut meta = json!({ "name": self.name, "game": self.pkg, "screen": { "bind": "shape" } });
+        if let Some((w, h)) = self.reference {
+            meta["screen"]["reference"] = json!({ "w": w, "h": h });
+        }
         let mut v = json!({
-            "format": FORMAT,
+            "format": GLASS_FORMAT,
             "v": VERSION,
-            "app": { "pkg": self.pkg, "name": self.name },
+            "basedOn": BASED_ON,
+            "meta": meta,
             "shapes": shapes,
         });
+        if let Some(p) = &self.panic {
+            v["panic"] = panic_to_value(p);
+        }
         if with_local {
             v["local"] = json!({ "on": self.on, "warned": self.warned });
         }
         v
     }
+}
+
+fn pkg_of(o: &Map<String, Value>, glass: bool) -> String {
+    let src = if glass { o.get("meta").and_then(Value::as_object) } else { o.get("app").and_then(Value::as_object) };
+    src.and_then(|a| a.get(if glass { "game" } else { "pkg" })).and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+/// What kind of control it is, as the file names the lists.
+fn kind_of(c: &Control) -> &'static str {
+    match c {
+        Control::Stick { .. } => "stick",
+        Control::Button { .. } => "button",
+        Control::Look { .. } => "look",
+    }
+}
+
+/// The emergency combination, as the file holds it: only keys this computer
+/// can give and a control may have, and only keys — the windows' held set
+/// keeps keys alone (mod.rs, `hold`), so a mouse button would never be seen.
+pub fn panic_from_value(v: &Value) -> Option<Panic> {
+    v.as_object().and_then(panic_from)
+}
+
+/// The emergency combination, as the file and the editor's page hold it.
+pub fn panic_to_value(p: &Panic) -> Value {
+    json!({ "keys": p.keys.iter().map(|i| Value::from(i.name())).collect::<Vec<_>>(), "releaseHeld": p.release_held })
+}
+
+fn panic_from(o: &Map<String, Value>) -> Option<Panic> {
+    let keys: Vec<Input> = o
+        .get("keys")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .filter_map(Input::named)
+                .filter(|i| matches!(i, Input::Key(_)) && i.bindable() && i.here())
+                .take(PANIC_MAX)
+                .collect()
+        })
+        .unwrap_or_default();
+    (!keys.is_empty()).then(|| Panic { keys, release_held: o.get("releaseHeld").and_then(Value::as_bool).unwrap_or(true) })
 }
 
 /// One shape's controls, as the file and the editor write them, read with the file's rules.
@@ -314,22 +427,54 @@ fn controls_from(v: Option<&Value>) -> Vec<Control> {
         .and_then(Value::as_array)
         .map(|list| list.iter().filter_map(control_from).take(MAX_CONTROLS).collect())
         .unwrap_or_default();
-    // A key that takes the mouse for an "all the time" look is that look's alone: on any other control the
-    // engine would never feel it (engine.rs, mouse_keys), so there it is unbound, as the editor shows it.
-    let mouse = super::engine::mouse_keys(&list);
+    unbind_mouse_takers(&mut list);
+    list
+}
+
+/// One shape's controls, as a file's shape entry holds them: a `controls`
+/// list — the older file's way, and still read — or the Glass Nebula
+/// contract's own `stick`/`look`/`button` lists, each of its own kind.
+fn controls_of(s: &Value) -> Vec<Control> {
+    if let Some(list) = s.get("controls") {
+        return controls_from(Some(list));
+    }
+    let mut list = Vec::new();
+    for name in ["stick", "look", "button"] {
+        if let Some(items) = s.get(name).and_then(Value::as_array) {
+            for item in items {
+                let mut o = item.as_object().cloned().unwrap_or_default();
+                o.insert("type".into(), Value::from(name));
+                if let Some(c) = control_from(&Value::Object(o)) {
+                    list.push(c);
+                }
+            }
+        }
+    }
+    list.truncate(MAX_CONTROLS);
+    unbind_mouse_takers(&mut list);
+    list
+}
+
+/// A key that takes the mouse for an "all the time" look is that look's alone: on any other control the
+/// engine would never feel it (engine.rs, mouse_keys), so there it is unbound, as the editor shows it.
+fn unbind_mouse_takers(list: &mut [Control]) {
+    let mouse = super::engine::mouse_keys(list);
     let off = |k: &mut Option<Input>| {
         if k.is_some_and(|i| mouse.contains(&i)) {
             *k = None;
         }
     };
-    for c in &mut list {
+    for c in list.iter_mut() {
         match c {
             Control::Stick { up, left, down, right, .. } => [up, left, down, right].into_iter().for_each(off),
-            Control::Button { key, .. } | Control::Look { by: LookBy::Hold, key, .. } => off(key),
+            Control::Button { key, chord, .. } => {
+                off(key);
+                chord.retain(|i| !mouse.contains(i));
+            }
+            Control::Look { by: LookBy::Hold, key, .. } => off(key),
             Control::Look { by: LookBy::Always, .. } => {}
         }
     }
-    list
 }
 
 /// A finite number clamped to `lo..=hi`; None if it is missing or not finite.
@@ -344,17 +489,51 @@ fn input(o: &Map<String, Value>, k: &str) -> Option<Input> {
     o.get(k).and_then(Value::as_str).and_then(Input::named).filter(|i| i.bindable() && i.here())
 }
 
-/// A key held for a while — a stick's or a look area's: not the left button,
-/// which is the game's own finger with the mouse free, and not the wheel, whose
-/// notch is let go as it comes (the editor says so, src/features/game/model.ts).
+/// A key held for a while — a stick's or a look area's, or a chord's: not the
+/// left button, which is the game's own finger with the mouse free, and not
+/// the wheel, whose notch is let go as it comes (the editor says so,
+/// src/features/game/model.ts).
 fn held_input(o: &Map<String, Value>, k: &str) -> Option<Input> {
+    input(o, k).filter(|i| holdable(i))
+}
+
+/// A button's chord: keys pressed together with its own — each one a control
+/// may have and this computer can give, none the button's own key twice, at
+/// most [`CHORD_MAX`].
+fn chord_from(o: &Map<String, Value>, key: Option<Input>) -> Vec<Input> {
+    let mut chord: Vec<Input> = Vec::new();
+    for i in o.get("chord").and_then(Value::as_array).into_iter().flatten() {
+        if chord.len() >= CHORD_MAX {
+            break;
+        }
+        let Some(i) = i.as_str().and_then(Input::named) else { continue };
+        if Some(i) == key || chord.contains(&i) || !i.bindable() || !i.here() || !holdable(i) {
+            continue;
+        }
+        chord.push(i);
+    }
+    chord
+}
+
+/// Whether a control may hold `i` down for a while: not the left button,
+/// which is the game's own finger with the mouse free, and not the wheel,
+/// whose notch is let go as it comes (the editor says so, model.ts).
+fn holdable(i: Input) -> bool {
     use super::engine::MouseButton;
-    input(o, k).filter(|i| !matches!(i, Input::Mouse(MouseButton::Left) | Input::Wheel(_)))
+    !matches!(i, Input::Mouse(MouseButton::Left) | Input::Wheel(_))
 }
 
 pub const STICK_SIZE: (f32, f32) = (0.04, 0.5);
 pub const LOOK_SIZE: (f32, f32) = (0.05, 8.0);
 pub const SPEED: (f32, f32) = (0.1, 10.0);
+/// A dead zone, of a stick's travel or a look area's half size: none to nearly all.
+pub const DEADZONE: (f32, f32) = (0.0, 0.9);
+/// A button's least hold, in milliseconds, at most.
+pub const HOLD_MS_MAX: u32 = 60_000;
+/// Keys pressed together with a button's own, at most — well past any hand.
+pub const CHORD_MAX: usize = 4;
+/// The panic combination's keys, at most.
+pub const PANIC_MAX: usize = 4;
 
 fn control_from(v: &Value) -> Option<Control> {
     let o = v.as_object()?;
@@ -364,20 +543,35 @@ fn control_from(v: &Value) -> Option<Control> {
         dx: num(at, "dx", -MAX_OFFSET, MAX_OFFSET)?,
         dy: num(at, "dy", -MAX_OFFSET, MAX_OFFSET)?,
     };
+    let deadzone = || num(o, "deadzone", DEADZONE.0, DEADZONE.1).unwrap_or(0.0);
+    let hold_ms = || o.get("holdMs").and_then(Value::as_u64).map_or(0, |n| n.min(u64::from(HOLD_MS_MAX)) as u32);
     Some(match o.get("type").and_then(Value::as_str)? {
-        "stick" => Control::Stick {
-            at,
-            size: num(o, "size", STICK_SIZE.0, STICK_SIZE.1).unwrap_or(0.14),
-            up: held_input(o, "up"),
-            left: held_input(o, "left"),
-            down: held_input(o, "down"),
-            right: held_input(o, "right"),
-        },
-        "button" => Control::Button {
-            at,
-            key: input(o, "key"),
-            press: if o.get("press").and_then(Value::as_str) == Some("tap") { Press::Tap } else { Press::Hold },
-        },
+        "stick" => {
+            // The shared file keeps a stick's keys under "keys"; the older
+            // file has them at the top, and both read.
+            let keys = o.get("keys").and_then(Value::as_object).unwrap_or(o);
+            let nested = !std::ptr::eq(keys, o);
+            let key = |k: &str| held_input(keys, k).or_else(|| nested.then(|| held_input(o, k)).flatten());
+            Control::Stick {
+                at,
+                size: num(o, "size", STICK_SIZE.0, STICK_SIZE.1).unwrap_or(0.14),
+                deadzone: deadzone(),
+                up: key("up"),
+                left: key("left"),
+                down: key("down"),
+                right: key("right"),
+            }
+        }
+        "button" => {
+            let key = input(o, "key");
+            Control::Button {
+                at,
+                key,
+                press: if o.get("press").and_then(Value::as_str) == Some("tap") { Press::Tap } else { Press::Hold },
+                hold_ms: hold_ms(),
+                chord: chord_from(o, key),
+            }
+        }
         "look" => Control::Look {
             at,
             w: num(o, "w", LOOK_SIZE.0, LOOK_SIZE.1).unwrap_or(0.7),
@@ -386,6 +580,7 @@ fn control_from(v: &Value) -> Option<Control> {
             // For "all the time", the key that takes the mouse and gives it back; none, the key under Esc.
             key: held_input(o, "key"),
             speed: num(o, "speed", SPEED.0, SPEED.1).unwrap_or(1.0),
+            deadzone: deadzone(),
         },
         _ => return None,
     })
@@ -404,20 +599,60 @@ fn control_to(c: &Control) -> Value {
     let at = c.at();
     let at = json!({ "from": at.from.name(), "dx": round(at.dx), "dy": round(at.dy) });
     match c {
-        Control::Stick { size, up, left, down, right, .. } => json!({
-            "type": "stick", "at": at, "size": round(*size),
-            "up": key_value(up), "left": key_value(left), "down": key_value(down), "right": key_value(right),
-        }),
-        Control::Button { key, press, .. } => json!({
-            "type": "button", "at": at, "key": key_value(key),
-            "press": if *press == Press::Tap { "tap" } else { "hold" },
-        }),
-        Control::Look { w, h, by, key, speed, .. } => json!({
-            "type": "look", "at": at, "w": round(*w), "h": round(*h),
-            "by": if *by == LookBy::Always { "always" } else { "hold" },
-            "key": key_value(key), "speed": round(*speed),
-        }),
+        Control::Stick { size, deadzone, up, left, down, right, .. } => {
+            let mut v = json!({
+                "type": "stick", "at": at, "size": round(*size),
+                "up": key_value(up), "left": key_value(left), "down": key_value(down), "right": key_value(right),
+            });
+            if *deadzone > 0.0 {
+                v["deadzone"] = json!(round(*deadzone));
+            }
+            v
+        }
+        Control::Button { key, press, hold_ms, chord, .. } => {
+            let mut v = json!({
+                "type": "button", "at": at, "key": key_value(key),
+                "press": if *press == Press::Tap { "tap" } else { "hold" },
+            });
+            if *hold_ms > 0 {
+                v["holdMs"] = json!(hold_ms);
+            }
+            if !chord.is_empty() {
+                v["chord"] = json!(chord.iter().map(|i| Value::from(i.name())).collect::<Vec<_>>());
+            }
+            v
+        }
+        Control::Look { w, h, by, key, speed, deadzone, .. } => {
+            let mut v = json!({
+                "type": "look", "at": at, "w": round(*w), "h": round(*h),
+                "by": if *by == LookBy::Always { "always" } else { "hold" },
+                "key": key_value(key), "speed": round(*speed),
+            });
+            if *deadzone > 0.0 {
+                v["deadzone"] = json!(round(*deadzone));
+            }
+            v
+        }
     }
+}
+
+/// One control as the shared file holds it: no `type` (its list says the
+/// kind), an `id` of its own, and a stick's keys under `keys`.
+fn to_contract(c: &Control, kind: &str, i: usize) -> Value {
+    let mut v = control_to(c);
+    let o = v.as_object_mut().unwrap_or_else(|| Map::new());
+    o.remove("type");
+    o.insert("id".into(), Value::from(format!("{kind}-{i}")));
+    if let Control::Stick { up, left, down, right, .. } = c {
+        for k in ["up", "left", "down", "right"] {
+            o.remove(k);
+        }
+        o.insert(
+            "keys".into(),
+            json!({ "up": key_value(up), "left": key_value(left), "down": key_value(down), "right": key_value(right) }),
+        );
+    }
+    v
 }
 
 /// The controls a game starts with when it has none for this shape: a stick
@@ -429,6 +664,7 @@ pub fn starter(shape: Shape, w: f32, h: f32) -> Vec<Control> {
     let stick = |dx, dy| Control::Stick {
         at: At { from: Anchor::BottomLeft, dx, dy },
         size: 0.14,
+        deadzone: 0.0,
         up: key("KeyW"),
         left: key("KeyA"),
         down: key("KeyS"),
@@ -447,14 +683,15 @@ pub fn starter(shape: Shape, w: f32, h: f32) -> Vec<Control> {
                     by: LookBy::Hold,
                     key: key("MouseRight"),
                     speed: 1.0,
+                    deadzone: 0.0,
                 },
-                Control::Button { at: At { from: Anchor::BottomRight, dx: -0.18, dy: -0.22 }, key: key("Space"), press: Press::Hold },
-                Control::Button { at: At { from: Anchor::BottomRight, dx: -0.36, dy: -0.34 }, key: key("KeyE"), press: Press::Tap },
+                Control::Button { at: At { from: Anchor::BottomRight, dx: -0.18, dy: -0.22 }, key: key("Space"), press: Press::Hold, hold_ms: 0, chord: Vec::new() },
+                Control::Button { at: At { from: Anchor::BottomRight, dx: -0.36, dy: -0.34 }, key: key("KeyE"), press: Press::Tap, hold_ms: 0, chord: Vec::new() },
             ]
         }
         Shape::Tall => vec![
             stick(0.25, -0.30),
-            Control::Button { at: At { from: Anchor::BottomRight, dx: -0.20, dy: -0.25 }, key: key("Space"), press: Press::Hold },
+            Control::Button { at: At { from: Anchor::BottomRight, dx: -0.20, dy: -0.25 }, key: key("Space"), press: Press::Hold, hold_ms: 0, chord: Vec::new() },
         ],
     }
 }
@@ -585,6 +822,8 @@ mod tests {
             name: "Example Game".into(),
             wide: Some(starter(Shape::Wide, 1280.0, 720.0)),
             tall: None,
+            reference: None,
+            panic: None,
             on: true,
             warned: true,
         }
@@ -612,10 +851,89 @@ mod tests {
     fn an_export_has_no_local_part_and_an_import_ignores_one() {
         let v = sample().to_value(false);
         assert!(v.get("local").is_none());
-        assert_eq!(v["format"], FORMAT);
-        assert_eq!(v["shapes"]["wide"]["controls"][0]["type"], "stick");
+        assert_eq!(v["format"], GLASS_FORMAT);
+        assert_eq!(v["basedOn"], BASED_ON);
+        assert_eq!(v["meta"]["game"], sample().pkg);
+        assert_eq!(v["meta"]["name"], sample().name);
+        assert_eq!(v["meta"]["screen"]["bind"], "shape");
+        assert_eq!(v["shapes"]["wide"]["stick"][0]["id"], "stick-0");
+        assert_eq!(v["shapes"]["wide"]["stick"][0]["keys"]["up"], "KeyW", "a stick's keys under keys");
         let back = Layout::from_value(&v).unwrap();
         assert!(!back.on && !back.warned);
+    }
+
+    #[test]
+    fn a_shared_file_reads_with_its_optional_fields_and_round_trips() {
+        let text = r#"{"format":"glass-nebula.game-controls","v":1,"basedOn":"open-android-dex.game-controls@1",
+          "meta":{"name":"G","game":"com.example.g","screen":{"bind":"shape","reference":{"w":1600,"h":900}}},
+          "panic":{"keys":["ShiftLeft","Escape","MouseRight","KeyW"],"releaseHeld":true},
+          "shapes":{"wide":{
+            "stick":[{"id":"move","at":{"from":"bottom-left","dx":0.3,"dy":-0.3},"size":0.14,"deadzone":0.2,
+                      "keys":{"up":"KeyW","left":"KeyA","down":"KeyS","right":"KeyD"}}],
+            "look":[{"id":"cam","at":{"from":"right","dx":-0.4,"dy":0},"w":0.76,"h":0.6,"by":"always","key":"MouseRight","speed":1,"deadzone":0.05}],
+            "button":[
+              {"id":"attack","at":{"from":"bottom-right","dx":-0.2,"dy":-0.3},"key":"MouseLeft","press":"hold","holdMs":80},
+              {"id":"charm","at":{"from":"bottom-right","dx":-0.3,"dy":-0.4},"key":"KeyE","press":"tap","chord":["ShiftLeft","KeyF","KeyE","WheelUp"]}
+            ]}}}"#;
+        let l = Layout::parse(text).unwrap();
+        assert_eq!(l.pkg, "com.example.g");
+        assert_eq!(l.name, "G");
+        assert_eq!(l.reference, Some((1600, 900)));
+        // Panic: only keys, and only ones a control may have — Escape and a mouse button out.
+        let panic = l.panic.unwrap();
+        assert_eq!(panic.keys, [Input::named("ShiftLeft").unwrap(), Input::named("KeyW").unwrap()]);
+        assert!(panic.release_held);
+        let c = l.wide.unwrap();
+        match &c[0] {
+            Control::Stick { size, deadzone, up, .. } => {
+                assert_eq!((*size, *deadzone, *up), (0.14, 0.2, Input::named("KeyW")));
+            }
+            other => panic!("{other:?}"),
+        }
+        match &c[1] {
+            Control::Look { by, deadzone, key, .. } => {
+                assert_eq!((*by, *deadzone, *key), (LookBy::Always, 0.05, Input::named("MouseRight")));
+            }
+            other => panic!("{other:?}"),
+        }
+        match &c[2] {
+            Control::Button { key, press, hold_ms, chord, .. } => {
+                assert_eq!(*key, Some(Input::named("MouseLeft").unwrap()));
+                assert_eq!(*press, Press::Hold);
+                assert_eq!(*hold_ms, 80u32);
+                assert!(chord.is_empty());
+            }
+            other => panic!("{other:?}"),
+        }
+        // The chord: the wheel and its own key out, at most CHORD_MAX of them.
+        match &c[3] {
+            Control::Button { chord, .. } => {
+                assert_eq!(chord, &[Input::named("ShiftLeft").unwrap(), Input::named("KeyF").unwrap()]);
+            }
+            other => panic!("{other:?}"),
+        }
+        // Round trip: what was read comes back as it was, without the local part.
+        let back = Layout::from_value(&l.to_value(false)).unwrap();
+        assert_eq!(back.wide, l.wide);
+        assert_eq!(back.panic, l.panic);
+        assert_eq!(back.reference, l.reference);
+    }
+
+    #[test]
+    fn a_panic_with_no_usable_keys_is_none_and_hold_ms_is_clamped() {
+        let text = r#"{"format":"glass-nebula.game-controls","v":1,
+          "meta":{"name":"G","game":"a.b"},
+          "panic":{"keys":["Escape","MouseLeft"],"releaseHeld":false},
+          "shapes":{"tall":{"button":[
+            {"id":"b","at":{"from":"center","dx":0,"dy":0},"key":"Space","press":"hold","holdMs":99999999}]}}}"#;
+        let l = Layout::parse(text).unwrap();
+        assert!(l.panic.is_none(), "Escape is kept back and a mouse button is never held");
+        match &l.tall.unwrap()[0] {
+            Control::Button { hold_ms, .. } => assert_eq!(*hold_ms, HOLD_MS_MAX),
+            other => panic!("{other:?}"),
+        }
+        let l = Layout::parse(r#"{"format":"glass-nebula.game-controls","v":1,"shapes":{}}"#).unwrap();
+        assert!(l.panic.is_none() && l.reference.is_none());
     }
 
     #[test]
@@ -628,7 +946,7 @@ mod tests {
         assert_eq!(Layout::parse(r#"{"format":"something.else","v":1,"shapes":{}}"#), Err(Refused::NotControls));
         assert_eq!(Layout::parse(r#"{"format":"open-android-dex.game-controls","shapes":{}}"#), Err(Refused::NotControls));
         assert_eq!(Layout::parse(&" ".repeat(MAX_BYTES + 1)), Err(Refused::NotControls));
-        assert_eq!(Refused::Newer.sentence(), "That file was made by a newer version of Open Android DeX.");
+        assert_eq!(Refused::Newer.sentence(), "That file was made by a newer version of Glass Nebula.");
     }
 
     #[test]
@@ -644,7 +962,7 @@ mod tests {
         let l = Layout::parse(text).unwrap();
         let c = l.wide.unwrap();
         assert_eq!(c.len(), 3, "the swipe and the unknown anchor skipped");
-        assert_eq!(c[0], Control::Button { at: At { from: Anchor::Center, dx: 8.0, dy: -8.0 }, key: None, press: Press::Tap });
+        assert_eq!(c[0], Control::Button { at: At { from: Anchor::Center, dx: 8.0, dy: -8.0 }, key: None, press: Press::Tap, hold_ms: 0, chord: Vec::new() });
         match &c[1] {
             Control::Stick { size, up, left, down, right, .. } => {
                 assert_eq!(*size, STICK_SIZE.1);

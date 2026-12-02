@@ -932,7 +932,7 @@ mod desktop {
 /// Where the phone apps kept in the Dock are, under the home folder: the
 /// person's own Applications, where Spotlight finds them too.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const SHIMS: &str = "Applications/Open Android DeX Apps";
+const SHIMS: &str = "Applications/Glass Nebula Apps";
 
 /// One phone app's folder there, by package: so its Dock tile still finds it
 /// when the app is renamed. Inside, the app itself, named as it was then.
@@ -1084,10 +1084,10 @@ mod dock {
     pub fn script(pin: &Pin) -> String {
         format!(
             "#!/bin/sh\n\
-             # A phone app kept in the Dock by Open Android DeX, which opens it in a\n\
+             # A phone app kept in the Dock by Glass Nebula, which opens it in a\n\
              # window of its own (apps/pin.rs in its source).\n\
              /usr/bin/open -b {OURS} '{url}' --args {ARG} '{phone}' '{pkg}' && exit 0\n\
-             /usr/bin/osascript -e 'display alert \"Open Android DeX is not on this Mac\" message \"Install it again to open your phone apps from the Dock.\"' >/dev/null 2>&1\n\
+             /usr/bin/osascript -e 'display alert \"Glass Nebula is not on this Mac\" message \"Install it again to open your phone apps from the Dock.\"' >/dev/null 2>&1\n\
              exit 1\n",
             url = pin.url(),
             phone = pin.phone,
@@ -1253,8 +1253,8 @@ mod tests {
         let pin = Pin::new("R58T51N3G2X", "com.whatsapp").unwrap();
         assert_eq!(split_args(&pin.args()), argv(&["--phone-app", "R58T51N3G2X", "com.whatsapp"]));
         assert_eq!(
-            split_args("\"C:\\Program Files\\Open Android DeX\\oadx.exe\"  --phone-app R58 \"com.whatsapp\""),
-            argv(&["C:\\Program Files\\Open Android DeX\\oadx.exe", "--phone-app", "R58", "com.whatsapp"])
+            split_args("\"C:\\Program Files\\Glass Nebula\\oadx.exe\"  --phone-app R58 \"com.whatsapp\""),
+            argv(&["C:\\Program Files\\Glass Nebula\\oadx.exe", "--phone-app", "R58", "com.whatsapp"])
         );
         assert_eq!(split_args("a \"\" b"), argv(&["a", "", "b"]));
         assert!(split_args("   ").is_empty());
@@ -1322,9 +1322,9 @@ mod tests {
 
     #[test]
     fn a_dock_tile_is_found_however_the_dock_wrote_it() {
-        let path = "/Users/a/Applications/Open Android DeX Apps/com.whatsapp/WhatsApp.app";
+        let path = "/Users/a/Applications/Glass Nebula Apps/com.whatsapp/WhatsApp.app";
         let id = dock::bundle_id("com.whatsapp");
-        assert!(dock::tile(path).contains("<string>/Users/a/Applications/Open Android DeX Apps/com.whatsapp/WhatsApp.app</string>"));
+        assert!(dock::tile(path).contains("<string>/Users/a/Applications/Glass Nebula Apps/com.whatsapp/WhatsApp.app</string>"));
         assert!(dock::mentions(&format!("\"_CFURLString\" = \"{path}\";"), &id, path));
         assert!(dock::mentions(
             "\"_CFURLString\" = \"file:///Users/a/Applications/Open%20Android%20DeX%20Apps/com.whatsapp/WhatsApp.app/\";",
@@ -1358,8 +1358,8 @@ mod tests {
 
         let dir = std::env::temp_dir().join(format!("oadx-pin-{}", std::process::id()));
         let old = dir.join("Open.Android.DeX_0.3.29_x64_portable");
-        let old_exe = old.join("Open Android DeX.exe");
-        let new_exe = dir.join("Open.Android.DeX_0.3.31_x64_portable").join("Open Android DeX.exe");
+        let old_exe = old.join("Glass Nebula.exe");
+        let new_exe = dir.join("Open.Android.DeX_0.3.31_x64_portable").join("Glass Nebula.exe");
         let ico = dir.join("com.whatsapp@1.ico");
         for file in [&old_exe, &new_exe, &ico] {
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();

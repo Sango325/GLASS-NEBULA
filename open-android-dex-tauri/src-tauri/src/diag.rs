@@ -138,7 +138,7 @@ fn now_stamp() -> String {
 pub fn log_startup(app: &AppHandle) {
     let pkg = app.package_info();
     log::info!(
-        "════ Open Android DeX {} starting ({} {}) ════",
+        "════ Glass Nebula {} starting ({} {}) ════",
         pkg.version,
         std::env::consts::OS,
         std::env::consts::ARCH
@@ -571,7 +571,7 @@ const DEVICE_PROBES: &[(&str, &str)] = &[
 pub fn diag_collect(app: AppHandle, serial: Option<String>) -> Result<String, String> {
     let mut report = String::new();
     report.push_str(&format!(
-        "Open Android DeX diagnostics — {}\nversion {}\nos: {} {}\n",
+        "Glass Nebula diagnostics — {}\nversion {}\nos: {} {}\n",
         now_stamp(),
         app.package_info().version,
         std::env::consts::OS,

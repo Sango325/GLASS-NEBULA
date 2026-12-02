@@ -615,8 +615,8 @@ mod tests {
 
     #[test]
     fn the_title_makes_room_once() {
-        let once = padded("Galaxy A13 — Open Android DeX").expect("padded");
-        assert!(once.starts_with(TITLE_PAD) && once.ends_with("Galaxy A13 — Open Android DeX"));
+        let once = padded("Galaxy A13 — Glass Nebula").expect("padded");
+        assert!(once.starts_with(TITLE_PAD) && once.ends_with("Galaxy A13 — Glass Nebula"));
         assert_eq!(padded(&once), None);
         // A title set again without it, or with spaces of its own, gets exactly one pad.
         assert_eq!(padded("  Galaxy A13").as_deref(), Some(format!("{TITLE_PAD}Galaxy A13").as_str()));

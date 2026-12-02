@@ -26,7 +26,7 @@
         <item quantity="one">%d એપ</item>
         <item quantity="other">%d એપ્સ</item>
     </plurals>
-    <string name="caption_service_description">ડેસ્કટોપ એપ વિન્ડો પર ટાઇટલ બાર દોરે છે. Open Android DeX ને દરેક વિન્ડોમાં કૅપ્શન મૂકવા માટે આની જરૂર છે; તે વિન્ડોની સામગ્રી વાંચતું કે મોકલતું નથી.</string>
+    <string name="caption_service_description">ડેસ્કટોપ એપ વિન્ડો પર ટાઇટલ બાર દોરે છે. Glass Nebula ને દરેક વિન્ડોમાં કૅપ્શન મૂકવા માટે આની જરૂર છે; તે વિન્ડોની સામગ્રી વાંચતું કે મોકલતું નથી.</string>
 
     <string name="st_title">DeX સેટિંગ્સ</string>
     <string name="st_search">સેટિંગ્સ શોધો</string>
@@ -142,7 +142,7 @@
     <string name="st_icons_medium">મધ્યમ</string>
     <string name="st_icons_large">મોટું</string>
     <string name="st_home_app">હોમ ઍપ</string>
-    <string name="st_home_app_yes">Open Android DeX</string>
+    <string name="st_home_app_yes">Glass Nebula</string>
     <string name="st_home_app_yes_sub">હોમ અને ઉપર સ્વાઇપ કરવાનો ઇશારો ડેસ્કટૉપ પર પાછા આવે છે.</string>
     <string name="st_home_app_no">ફોનનું લૉન્ચર</string>
     <string name="st_home_app_no_sub">હોમ અને ઉપર સ્વાઇપ કરવાનો ઇશારો ડેસ્કટૉપ છોડી દે છે. બદલવા ટૅપ કરો.</string>
@@ -253,7 +253,7 @@
     <string name="st_scope_cursor">માઉસ અને કર્સર</string>
     <string name="st_scope_display">ડિસ્પ્લે માપ અને ભાષા</string>
     <string name="st_resources">ડેવલપમેન્ટ સંસાધનો</string>
-    <string name="st_res_repo">GitHub પર Open Android DeX</string>
+    <string name="st_res_repo">GitHub પર Glass Nebula</string>
     <string name="st_res_repo_sub">ડેસ્કટોપ એપ, લોન્ચર અને વિન્ડો ડિમન</string>
     <string name="st_res_daemon">વિન્ડો ડિમનનો સ્રોત</string>
     <string name="st_res_daemon_sub">વિન્ડો ક્રોમ પાછળની shell-uid સેવા</string>
@@ -291,7 +291,7 @@
     <string name="lx_pad_reverse">ઊલટું</string>
     <string name="lx_pad_foot">ફોન સાથે જોડેલું માઉસ કે કીબોર્ડ હંમેશની જેમ કામ કરતું રહે છે.</string>
     <string name="lx_pad_no_overlay">ટચપૅડને બીજી ઍપ ઉપર દોરવાની પરવાનગી જોઈએ છે.</string>
-    <string name="lx_pad_no_service">ઍક્સેસિબિલિટીમાં Open Android DeX ચાલુ ન થાય ત્યાં સુધી પોઇન્ટર ક્લિક કરી શકતું નથી.</string>
+    <string name="lx_pad_no_service">ઍક્સેસિબિલિટીમાં Glass Nebula ચાલુ ન થાય ત્યાં સુધી પોઇન્ટર ક્લિક કરી શકતું નથી.</string>
     <string name="lx_pad_failed">ટચપૅડ ખૂલી શક્યું નહીં.</string>
 
     <string name="tp_channel">ટચપૅડ</string>
@@ -324,7 +324,7 @@
 
     <!-- Phone: who owns the Home button -->
     <string name="lx_home_title">હોમ અહીં પાછું લાવવું?</string>
-    <string name="lx_home_body">હોમ અને ઉપર સ્વાઇપ કરવાનો ઇશારો ફોનના પોતાના લૉન્ચરમાં જાય છે, એટલે ઍપ છોડતાં ડેસ્કટૉપ પણ છૂટી જાય છે. Open Android DeX ને હોમ ઍપ બનાવો એટલે એ બંને અહીં પાછાં આવશે. બૅક તો પહેલેથી જ આવે છે.</string>
+    <string name="lx_home_body">હોમ અને ઉપર સ્વાઇપ કરવાનો ઇશારો ફોનના પોતાના લૉન્ચરમાં જાય છે, એટલે ઍપ છોડતાં ડેસ્કટૉપ પણ છૂટી જાય છે. Glass Nebula ને હોમ ઍપ બનાવો એટલે એ બંને અહીં પાછાં આવશે. બૅક તો પહેલેથી જ આવે છે.</string>
     <string name="lx_home_set">હોમ તરીકે સેટ કરો</string>
     <string name="lx_home_not_now">હમણાં નહીં</string>
     <string name="lx_home_no_chooser">આ ફોનમાં હોમ ઍપ પસંદ કરવાની સ્ક્રીન નથી.</string>
@@ -547,7 +547,7 @@
     <string name="wb_new_code_done">નવો કોડ સેટ થયો — જોડાયેલા બધાને સાઇન આઉટ કરાયા</string>
     <string name="wb_allow_control">નિયંત્રણની મંજૂરી આપો</string>
     <string name="wb_allow_control_sub">ક્લિક સ્પર્શ બને છે અને ટાઇપિંગ ફોકસ ધરાવતા ફીલ્ડમાં જાય છે. બંધ હોય તો ફક્ત જોઈ શકાય છે.</string>
-    <string name="wb_control_needs_service">નિયંત્રણ માટે Open Android DeX ની ઍક્સેસિબિલિટી સેવા જોઈએ, જે બંધ છે. તેને સેટિંગ્સ → ઍક્સેસિબિલિટીમાં ચાલુ કરો.</string>
+    <string name="wb_control_needs_service">નિયંત્રણ માટે Glass Nebula ની ઍક્સેસિબિલિટી સેવા જોઈએ, જે બંધ છે. તેને સેટિંગ્સ → ઍક્સેસિબિલિટીમાં ચાલુ કરો.</string>
     <string name="wb_allow_files">ફાઇલોની મંજૂરી આપો</string>
     <string name="wb_allow_files_sub">ફોનમાંથી બ્રાઉઝ કરો અને ડાઉનલોડ કરો, અને અહીં મોકલવા માટે ફાઇલો પેજ પર છોડો.</string>
     <string name="wb_files_limited">બધી ફાઇલોની ઍક્સેસ વિના પેજ ફક્ત Downloads માં ફાઇલો મોકલી શકે છે, સ્ટોરેજ બ્રાઉઝ કરી શકતું નથી.</string>
@@ -679,8 +679,8 @@
     <string name="rm_code_title">આ કોડ તમારા કમ્પ્યુટર પર ટાઇપ કરો</string>
     <string name="rm_code_preparing">કોડ તૈયાર થઈ રહ્યો છે…</string>
     <string name="rm_code_expires">%1$s માં સમાપ્ત થશે</string>
-    <string name="rm_code_how_app">કમ્પ્યુટર પર Open Android DeX ઍપ ખોલો, Linux ટૅબ પર જાઓ અને ઉપર બતાવેલો કોડ ટાઇપ કરો.</string>
-    <string name="rm_code_how_cli">તમારા કમ્પ્યુટર પર Open Android DeX ઍપ નથી? તો તમારા કમ્પ્યુટરના ટર્મિનલમાં આ કમાન્ડ ટાઇપ કરો: dexremote pair %1$s</string>
+    <string name="rm_code_how_app">કમ્પ્યુટર પર Glass Nebula ઍપ ખોલો, Linux ટૅબ પર જાઓ અને ઉપર બતાવેલો કોડ ટાઇપ કરો.</string>
+    <string name="rm_code_how_cli">તમારા કમ્પ્યુટર પર Glass Nebula ઍપ નથી? તો તમારા કમ્પ્યુટરના ટર્મિનલમાં આ કમાન્ડ ટાઇપ કરો: dexremote pair %1$s</string>
     <string name="rm_cancel">રદ કરો</string>
     <string name="rm_paired_ok">%1$s ઉમેરાઈ ગયું છે અને હવે આ ફોનના લિનક્સ સાથે જોડાઈ શકે છે.</string>
     <string name="rm_paired_how">જોડાવા માટે, હમણાં ઉમેરેલા કમ્પ્યુટર પર ટર્મિનલ ખોલો અને ટાઇપ કરો:</string>
@@ -731,9 +731,9 @@
     <string name="sc_copied">%s ના ક્લિપબોર્ડ પર કૉપિ થયું</string>
     <string name="sc_copied_hint">ત્યાં પેસ્ટ કરો.</string>
     <string name="sc_none_title">કોઈ કમ્પ્યુટર કનેક્ટ નથી</string>
-    <string name="sc_none_body">તમારા કમ્પ્યુટર પર Open Android DeX ખોલો અને આ ફોન કનેક્ટ કરો. પછી ફરી મોકલો.</string>
+    <string name="sc_none_body">તમારા કમ્પ્યુટર પર Glass Nebula ખોલો અને આ ફોન કનેક્ટ કરો. પછી ફરી મોકલો.</string>
     <string name="sc_silent_title">તમારા કમ્પ્યુટરે જવાબ ન આપ્યો</string>
-    <string name="sc_silent_body">ત્યાં Open Android DeX હજુ ખુલ્લું છે કે નહીં તે તપાસો, પછી ફરી પ્રયાસ કરો.</string>
+    <string name="sc_silent_body">ત્યાં Glass Nebula હજુ ખુલ્લું છે કે નહીં તે તપાસો, પછી ફરી પ્રયાસ કરો.</string>
     <string name="sc_off">%s પર “કમ્પ્યુટર પર મોકલો” બંધ છે</string>
     <string name="sc_failed">તે પહોંચ્યું નહીં</string>
     <string name="sc_failed_lost">%s સાથેનું કનેક્શન તૂટી ગયું. તેને ફરી મોકલો.</string>
@@ -903,7 +903,7 @@
     <string name="ln_killed_why_pc">કદાચ Android એ તેને બંધ કર્યું. જ્યારે આખા ફોનમાં એપ્સ 32 થી વધુ બેકગ્રાઉન્ડ પ્રોગ્રામ ચલાવે છે, ત્યારે તે તેમાંથી કેટલાક બંધ કરે છે, અને એકલું લિનક્સ તેમાંના મોટાભાગના વાપરે છે.</string>
     <string name="ln_killed_switch">તેને રોકવા માટે, ડેવલપરના વિકલ્પોમાં “ચાઇલ્ડ પ્રોસેસના નિયંત્રણો બંધ કરો” ચાલુ કરો.</string>
     <string name="ln_killed_switch_pc">તેને રોકવા માટે, ફોનના ડેવલપરના વિકલ્પોમાં “ચાઇલ્ડ પ્રોસેસના નિયંત્રણો બંધ કરો” ચાલુ કરો.</string>
-    <string name="ln_killed_connect">તેને રોકવા માટે, આ ફોનને કમ્પ્યુટર પરના Open Android DeX સાથે કનેક્ટ કરો. તે આ મર્યાદા બંધ કરે છે.</string>
+    <string name="ln_killed_connect">તેને રોકવા માટે, આ ફોનને કમ્પ્યુટર પરના Glass Nebula સાથે કનેક્ટ કરો. તે આ મર્યાદા બંધ કરે છે.</string>
     <string name="ln_killed_off_now">આ મર્યાદા હવે આ ફોન પર બંધ છે.</string>
     <string name="ln_dev_options">ડેવલપરના વિકલ્પો</string>
     <!-- GPT review 2 (2026-11-19). ln_remove_*: an uninstall that stopped with files it could not delete (LinuxService.uninstall keeps the removing marker; the Linux window, the home screen and a notification say so, with Try again). %1$s is a size, as Settings writes it. hm_term_remove_failed follows "rm: " in the home screen's terminal. ln_step_reset_failed: a Reinstall that could not move the old container aside. ln_step_skip_body_app and ln_shared_grant_body_app: LinuxOnDroid's words where the desktop's point at things it does not have (the tile's right-click menu, a desktop that restarts); %1$s in the first is hm_inside_add. -->
@@ -927,7 +927,7 @@
     <string name="hm_limit_vendor">કેટલાક Samsung અને બીજા ફોન પર તેનું નામ જુદું હોય છે. Android 12 અને 13 પર કેટલાક ફોનમાં તે Feature flags માં settings_enable_monitor_phantom_procs નામે હોય છે, જે બંધ કરવાનું છે. ડેવલપરના વિકલ્પોમાં “પ્રોસેસ” અથવા “phantom” શોધો.</string>
     <string name="hm_limit_keep_on">ડેવલપરના વિકલ્પો ચાલુ રહેવા દો: તેમને બંધ કરવાથી મર્યાદા ફરી ચાલુ થઈ જાય છે.</string>
     <string name="hm_limit_no_switch">તમારા ફોનમાં આ વિકલ્પ નથી?</string>
-    <string name="hm_limit_computer">ફોનને કમ્પ્યુટર પર Open Android DeX સાથે જોડો, તે તમારા માટે મર્યાદા બંધ કરી દેશે. અથવા આ કમાન્ડ adb વડે ચલાવો, કમ્પ્યુટરથી અથવા ફોન પર વાયરલેસ ડીબગિંગ વડે:</string>
+    <string name="hm_limit_computer">ફોનને કમ્પ્યુટર પર Glass Nebula સાથે જોડો, તે તમારા માટે મર્યાદા બંધ કરી દેશે. અથવા આ કમાન્ડ adb વડે ચલાવો, કમ્પ્યુટરથી અથવા ફોન પર વાયરલેસ ડીબગિંગ વડે:</string>
     <string name="hm_limit_commands_note">પહેલો કમાન્ડ રીસ્ટાર્ટ પછી Android ને બીજો કમાન્ડ ઉલટાવતાં રોકે છે. ત્રીજો, Android 12L થી, મર્યાદા પૂરેપૂરી બંધ કરી દે છે.</string>
     <string name="hm_limit_open_dev">ડેવલપરના વિકલ્પો ખોલો</string>
     <string name="hm_limit_open_about">ફોન વિશે ખોલો</string>
@@ -1198,8 +1198,8 @@
     <string name="em_chg_wifi_back">ફોન ફરી Wi-Fi પર છે</string>
     <string name="em_chg_lan_new">ફોનનું બીજું એક સરનામું નવું છે</string>
     <string name="em_chg_up">બ્રાઉઝર ફરી ફોન સુધી પહોંચી શકે છે</string>
-    <string name="em_chg_remote_on">રિમોટ ઍક્સેસ ચાલુ છે: Open Android DeX માં ઉમેરેલા કમ્પ્યુટર ફોન સુધી પહોંચી શકે છે</string>
-    <string name="em_chg_remote_off">રિમોટ ઍક્સેસ બંધ છે: Open Android DeX વાળા કમ્પ્યુટર ફોન સુધી પહોંચી શકતા નથી</string>
+    <string name="em_chg_remote_on">રિમોટ ઍક્સેસ ચાલુ છે: Glass Nebula માં ઉમેરેલા કમ્પ્યુટર ફોન સુધી પહોંચી શકે છે</string>
+    <string name="em_chg_remote_off">રિમોટ ઍક્સેસ બંધ છે: Glass Nebula વાળા કમ્પ્યુટર ફોન સુધી પહોંચી શકતા નથી</string>
     <string name="em_route_down">LinuxOnDroid ફોન પર ચાલતું નથી, તેથી કોઈ બ્રાઉઝર ફોન સુધી પહોંચી શકતું નથી. ફોન પાસેની કોઈ વ્યક્તિએ LinuxOnDroid ખોલવું પડશે</string>
     <string name="em_route_port">ફોન પરની બીજી ઍપ પોર્ટ %1$d વાપરે છે, તેથી કોઈ બ્રાઉઝર ફોન સુધી પહોંચી શકતું નથી. ફોન રીસ્ટાર્ટ કરવાથી પોર્ટ સામાન્ય રીતે ખાલી થાય છે</string>
     <string name="em_route_failed">ફોન હમણાં બ્રાઉઝરને અંદર આવવા દઈ શકતો નથી</string>
@@ -1214,8 +1214,8 @@
     <string name="em_also_at">%1$s સરનામું</string>
     <string name="em_sign_in">કોડ વગર સાઇન ઇન કરો</string>
     <string name="em_sign_in_life">એક વાર, 24 કલાક સુધી કામ કરે છે</string>
-    <string name="em_sec_computers">Open Android DeX વાળા કમ્પ્યુટર</string>
-    <string name="em_computers_on">Open Android DeX માં ઉમેરેલા કમ્પ્યુટર આ ફોન સુધી પહોંચે છે, ફોન ગમે ત્યાં હોય, કશું ટાઇપ કર્યા વગર</string>
+    <string name="em_sec_computers">Glass Nebula વાળા કમ્પ્યુટર</string>
+    <string name="em_computers_on">Glass Nebula માં ઉમેરેલા કમ્પ્યુટર આ ફોન સુધી પહોંચે છે, ફોન ગમે ત્યાં હોય, કશું ટાઇપ કર્યા વગર</string>
     <string name="em_computers_down">ઉમેરેલા કમ્પ્યુટર હમણાં ફોન સુધી પહોંચી શકતા નથી, કારણ કે LinuxOnDroid ફોન પર ચાલતું નથી</string>
     <string name="em_sec_how">સાઇન ઇન કેવી રીતે કરવું</string>
     <string name="em_how_link">કમ્પ્યુટર પર આ ઈમેલની એક સાઇન ઇન લિંક ખોલો, પછી Sign in દબાવો. દરેક લિંક એક વાર, 24 કલાક સુધી કામ કરે છે, અને આગલા ઈમેલની લિંક આ ઈમેલની લિંકની જગ્યા લે છે.</string>

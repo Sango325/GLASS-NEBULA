@@ -364,7 +364,7 @@ pub fn run_cli() -> Option<i32> {
         return None;
     }
     let Some(id) = args.next() else {
-        eprintln!("Open Android DeX: usage: ssh-proxy <phone id>");
+        eprintln!("Glass Nebula: usage: ssh-proxy <phone id>");
         return Some(2);
     };
     dexremote::pc::ignore_hangup();
@@ -386,7 +386,7 @@ pub fn run_cli() -> Option<i32> {
     Some(match run() {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("Open Android DeX: {e}");
+            eprintln!("Glass Nebula: {e}");
             255
         }
     })

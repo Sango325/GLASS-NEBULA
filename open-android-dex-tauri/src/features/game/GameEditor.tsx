@@ -5,14 +5,19 @@ import { Icon } from "../../ui/Icon";
 import { Dialog, Segmented } from "../../ui/kit";
 import {
   bind,
+  CHORD_MAX,
+  DEADZONE,
   fresh,
   fromButton,
   fromKey,
+  HOLD_MS,
   kept,
   keyLabel,
   MAX_CONTROLS,
   nearest,
+  parseProfile,
   point,
+  profileMeta,
   refusal,
   sharing,
   SPEED,
@@ -21,7 +26,9 @@ import {
   TITLES,
   type Control,
   type Loaded,
+  type ProfileMeta,
 } from "./model";
+import { GENSHIN, NOTE } from "./presets";
 import { decodeStill } from "./still";
 
 /**
@@ -53,6 +60,11 @@ export function GameEditor({ id }: { id: string }) {
   const [saved, setSaved] = useState<{ name: string; path: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [foreign, setForeign] = useState<{ name: string; controls: Control[] } | null>(null);
+  const [preset, setPreset] = useState(false);
+  // The loaded preset's or imported file's own meta — its panic combination
+  // and reference snapshot — which Done keeps in the game's file (editor.rs,
+  // with_meta). Without one, the file keeps its own.
+  const [meta, setMeta] = useState<ProfileMeta | null>(null);
   const [room, setRoom] = useState({ w: 0, h: 0 });
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -128,7 +140,7 @@ export function GameEditor({ id }: { id: string }) {
       } else if (why) {
         setRefused({ ...binding, sentence: why });
       } else if (kept(code, loaded.mac)) {
-        setRefused({ ...binding, sentence: "Open Android DeX uses this key. Pick another." });
+        setRefused({ ...binding, sentence: "Glass Nebula uses this key. Pick another." });
       } else {
         setRefused(null);
         setControls((cs) => bind(cs, binding.index, binding.field, code));
@@ -242,12 +254,30 @@ export function GameEditor({ id }: { id: string }) {
     setControls((cs) => [...cs, fresh(type, cs, pw, ph)]);
     setSelected(controls.length);
     setRefused(null);
+    setPreset(false);
+  };
+
+  // A preset as the starting point, for the shape the editor opened on —
+  // edited like any other controls. Its meta (the panic combination and the
+  // reference snapshot) goes into the game's file at Done. Preset notice,
+  // NOTE, stays below.
+  const applyPreset = () => {
+    if (!loaded) return;
+    setProblem(null);
+    setSaved(null);
+    setControls(parseProfile(GENSHIN, loaded.shape));
+    setMeta(profileMeta(GENSHIN));
+    setSelected(null);
+    setRefused(null);
+    setBinding(null);
+    setPreset(true);
   };
 
   const remove = (index: number) => {
     setControls((cs) => cs.filter((_, i) => i !== index));
     setSelected(null);
     setBinding(null);
+    setPreset(false);
   };
 
   const update = (index: number, change: Partial<Control>) =>
@@ -266,6 +296,7 @@ export function GameEditor({ id }: { id: string }) {
   const importFile = async (f: File) => {
     setProblem(null);
     setSaved(null);
+    setPreset(false);
     if (f.size > MAX_FILE) {
       setProblem("That file isn't a set of game controls.");
       return;
@@ -273,7 +304,8 @@ export function GameEditor({ id }: { id: string }) {
     try {
       const text = await f.text();
       // For the shape these will be placed on, as Done and Export store them.
-      const got = await invoke<{ app: { pkg: string; name: string }; controls: Control[] }>("game_import", { text, shape: loaded?.shape });
+      const got = await invoke<{ app: { pkg: string; name: string }; controls: Control[]; meta?: ProfileMeta }>("game_import", { text, shape: loaded?.shape });
+      setMeta(got.meta ?? null);
       if (got.app.pkg && loaded && got.app.pkg !== loaded.app.pkg) {
         setForeign({ name: got.app.name || got.app.pkg, controls: got.controls });
       } else {
@@ -288,8 +320,10 @@ export function GameEditor({ id }: { id: string }) {
   const done = async () => {
     setProblem(null);
     try {
-      // Under the shape these were placed on, whatever shape the game's window is now.
-      await invoke("game_save", { controls, shape: loaded?.shape });
+      // Under the shape these were placed on, whatever shape the game's window
+      // is now. With the preset's or an imported file's meta, Done keeps it in
+      // the game's file; without one, the file keeps its own.
+      await invoke("game_save", meta ? { controls, shape: loaded?.shape, meta } : { controls, shape: loaded?.shape });
     } catch (e) {
       setProblem(String(e));
     }
@@ -331,6 +365,10 @@ export function GameEditor({ id }: { id: string }) {
           ))}
         </div>
         <span className="flex-1" />
+        <button type="button" className="btn btn-quiet btn-sm" onClick={applyPreset}>
+          <Icon name="sparkle" size={15} />
+          Genshin Impact
+        </button>
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => file.current?.click()}>
           <Icon name="upload" size={15} />
           Import
@@ -355,6 +393,9 @@ export function GameEditor({ id }: { id: string }) {
         />
       </header>
       <p className="caption game-hint">Drag a control onto the game's button, then click it to pick a key.</p>
+      {preset && (
+        <p className="caption game-hint text-[var(--warn)]">{NOTE} Hold Ctrl + 5 to turn them off and let go of everything.</p>
+      )}
 
       <div ref={stage} className="game-stage" onPointerDown={() => !binding && setSelected(null)}>
         {scale > 0 && (
@@ -696,6 +737,61 @@ function Card({
             />
             <p className="caption mt-1.5">{c.press === "hold" ? "Holds the button down while you hold the key." : "Taps the button once for each key press."}</p>
           </div>
+          {c.press === "hold" && (
+            <div className="mt-2.5">
+              <Row label="Hold at least">
+                <input
+                  type="number"
+                  className="field w-24 px-2 py-1 text-[13px]"
+                  min={HOLD_MS.min}
+                  max={HOLD_MS.max}
+                  step={10}
+                  value={c.holdMs ?? 0}
+                  aria-label="Minimum hold, milliseconds"
+                  onChange={(e) => onChange({ holdMs: clamp(Number(e.target.value), HOLD_MS.min, HOLD_MS.max) })}
+                />
+              </Row>
+              <p className="caption mt-1.5">The least it stays down once pressed, in milliseconds. 0: while you hold the key.</p>
+            </div>
+          )}
+          <div className="mt-2.5">
+            <span className="body">Also hold</span>
+            <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">
+              {(c.chord ?? []).map((code, i) => (
+                <span key={i} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className={`game-chip ${binding?.index === index && binding.field === `chord${i}` ? "is-waiting" : ""}`}
+                    onClick={() => onBind(`chord${i}`)}
+                  >
+                    {binding?.index === index && binding.field === `chord${i}` ? "Press a key…" : keyLabel(code, mac)}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-quiet btn-sm btn-icon -my-1"
+                    aria-label={`Remove ${keyLabel(code, mac)} from the chord`}
+                    onClick={() => onChange({ chord: (c.chord ?? []).filter((_, j) => j !== i) })}
+                  >
+                    <Icon name="x" size={12} />
+                  </button>
+                </span>
+              ))}
+              {(c.chord?.length ?? 0) < CHORD_MAX && (
+                <button
+                  type="button"
+                  className="game-chip is-none"
+                  onClick={() => onBind(`chord${c.chord?.length ?? 0}`)}
+                >
+                  Add key
+                </button>
+              )}
+            </div>
+            <p className="caption mt-1.5">
+              {(c.chord?.length ?? 0) === 0
+                ? "Keys pressed together with the button's: it goes down only while all of them are."
+                : "The button is down only while all of these are held with its key."}
+            </p>
+          </div>
         </>
       )}
       {c.type === "look" && (
@@ -753,6 +849,23 @@ function Card({
               onChange={(e) => onChange({ speed: Number(e.target.value) })}
             />
           </Row>
+          <Row label="Dead zone">
+            <input
+              type="range"
+              className="game-range"
+              min={DEADZONE.min}
+              max={DEADZONE.max}
+              step={0.01}
+              value={c.deadzone ?? 0}
+              aria-label="Dead zone"
+              onChange={(e) => onChange({ deadzone: Number(e.target.value) })}
+            />
+          </Row>
+          <p className="caption mt-1.5">
+            {(c.deadzone ?? 0) > 0
+              ? "Movement near the middle of the area is not sent, until it leads out of it."
+              : "The small movements of a resting hand can be kept out with a dead zone."}
+          </p>
         </>
       )}
       {refusedHere && <p className="caption game-refused">{refused?.sentence}</p>}

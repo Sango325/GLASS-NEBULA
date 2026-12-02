@@ -15,6 +15,7 @@ pub mod engine;
 pub mod hook;
 pub mod keys;
 pub mod layout;
+pub mod presets;
 
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
@@ -90,6 +91,9 @@ pub struct Session {
     /// keeps them as the controls' and swallows their repeats): pressed again
     /// in each new engine, which starts with nothing held ([`Engine::press_again`]).
     held: Mutex<HashSet<Input>>,
+    /// The game file's panic combination ([`layout::Panic`]): all of these down
+    /// at once turns the controls off and lets go of everything (in [`Session::run`]).
+    panic_keys: Mutex<Vec<Input>>,
     window: Mutex<Option<(Arc<Link>, Arc<dyn Shell>)>>,
     running: Mutex<Option<Sender<Msg>>>,
     /// The window has shown its app: the controls may come on by themselves.
@@ -108,6 +112,7 @@ impl Session {
             captured: AtomicBool::new(false),
             bound: Mutex::new(HashSet::new()),
             held: Mutex::new(HashSet::new()),
+            panic_keys: Mutex::new(Vec::new()),
             window: Mutex::new(None),
             running: Mutex::new(None),
             live: AtomicBool::new(false),
@@ -246,6 +251,10 @@ impl Session {
                 return;
             };
             let Some(layout) = self.layout() else { return };
+            // The game file's panic combination, if it has one: held in `bound`
+            // below, so the window hands these keys over and the engine's
+            // thread watches for them.
+            *self.panic_keys.lock().unwrap() = layout.panic.as_ref().map(|p| p.keys.clone()).unwrap_or_default();
             // Whatever the mouse held on the phone is let go: the fingers' stream is the display's now.
             link.send(wire::json(&json!({"t": "leave"})));
             let takes: Vec<String> = engine::mouse_keys(&controls).iter().map(|k| keys::label(k.name(), Session::is_mac())).collect();
@@ -317,6 +326,11 @@ impl Session {
         self.event(Event::Blur);
     }
 
+    /// The panic combination now: there is one, and all of its keys are held.
+    fn panicking(&self) -> bool {
+        panicking(&self.panic_keys.lock().unwrap(), &self.held())
+    }
+
     /// The window shows its app: the controls come back on if they were on for this game.
     pub fn live(&self) {
         if self.live.swap(true, Ordering::SeqCst) {
@@ -339,6 +353,7 @@ impl Session {
     fn stop(&self) {
         let was = self.on.swap(false, Ordering::SeqCst);
         self.bound.lock().unwrap().clear();
+        self.panic_keys.lock().unwrap().clear();
         let Some(tx) = self.running.lock().unwrap().take() else { return };
         let (done_tx, done_rx) = mpsc::channel();
         // Its last fingers lifted and the mouse given back before anything starts again.
@@ -361,11 +376,20 @@ impl Session {
         }
     }
 
+    /// What the window hands over while the controls are on: the engine's
+    /// keys, those that take the mouse, and the panic combination's — which
+    /// the engine itself has no use for, but the held set must see.
+    fn bound_of(&self, engine: &Engine) -> HashSet<Input> {
+        let mut b = engine.bound();
+        b.extend(self.panic_keys.lock().unwrap().iter().copied());
+        b
+    }
+
     fn start(&self, link: Arc<Link>, shell: Arc<dyn Shell>, controls: Vec<Control>, shape: Shape) {
         let (tx, rx) = mpsc::channel();
         let asked = link.asked();
         let engine = Engine::new(&controls, (asked.w as u16, asked.h as u16), asked.dpi as u16);
-        *self.bound.lock().unwrap() = engine.bound();
+        *self.bound.lock().unwrap() = self.bound_of(&engine);
         self.on.store(true, Ordering::SeqCst);
         *self.running.lock().unwrap() = Some(tx);
         shell.controls(true);
@@ -398,7 +422,24 @@ impl Session {
             // Never less than a millisecond: a wake-up the engine has not cleared must not spin the thread.
             let wait = engine.deadline().map_or(SIZE_LOOK, |d| d.saturating_sub(now).clamp(Duration::from_millis(1), SIZE_LOOK));
             match rx.recv_timeout(wait) {
-                Ok(Msg::Event(e, at)) => engine.handle(e, at.saturating_duration_since(origin)),
+                Ok(Msg::Event(e, at)) => {
+                    engine.handle(e, at.saturating_duration_since(origin));
+                    // The panic combination, all down: everything let go, the
+                    // controls off — by hand, what a lost keyboard does by
+                    // itself (Session::blur, which clears the held set too).
+                    // Not stop(): this thread is the one it would wait for.
+                    if self.panicking() {
+                        self.held.lock().unwrap().clear();
+                        self.on.store(false, Ordering::SeqCst);
+                        self.bound.lock().unwrap().clear();
+                        self.panic_keys.lock().unwrap().clear();
+                        self.running.lock().unwrap().take();
+                        shell.controls(false);
+                        shell.game_note(Some("Game controls off. The panic keys were pressed.".into()), false);
+                        super::controller::game_controls(self.id, None, false);
+                        break;
+                    }
+                }
                 Ok(Msg::Stop(ack)) => {
                     done = ack;
                     break;
@@ -421,7 +462,7 @@ impl Session {
                     match self.layout().and_then(|l| l.controls(now_shape).cloned()) {
                         Some(controls) => {
                             engine = Engine::new(&controls, (asked.w as u16, asked.h as u16), asked.dpi as u16);
-                            *self.bound.lock().unwrap() = engine.bound();
+                            *self.bound.lock().unwrap() = self.bound_of(&engine);
                             engine.press_again(&self.held(), now);
                             shape = now_shape;
                         }
@@ -468,6 +509,13 @@ impl Session {
             let _ = d.send(());
         }
     }
+}
+
+/// Whether the panic combination is down: there is one, and all of its keys
+/// are held — the set a window keeps of the keys it handed over (`hold`, which
+/// a blur empties, so a lost keyboard never trips it stale).
+fn panicking(keys: &[Input], held: &HashSet<Input>) -> bool {
+    !keys.is_empty() && keys.iter().all(|k| held.contains(k))
 }
 
 /// Whether the fingers go to the phone now: they changed, or the connection
@@ -604,6 +652,23 @@ mod tests {
     }
 
     #[test]
+    fn the_panic_combination_is_all_of_its_keys_held_at_once() {
+        let ctrl = Input::named("ControlRight").unwrap();
+        let five = Input::named("Digit5").unwrap();
+        let one = [ctrl].into();
+        let both: HashSet<Input> = [ctrl, five].into();
+        assert!(!panicking(&[], &both), "no combination, no panic");
+        assert!(!panicking(&[ctrl, five], &one), "one of two is not enough");
+        assert!(panicking(&[ctrl], &one));
+        assert!(panicking(&[ctrl, five], &both));
+        // A mouse button would never be in the held set (mod.rs, hold), and a
+        // file is read so that it has no such key (layout.rs, panic_from).
+        let left = Input::Mouse(engine::MouseButton::Left);
+        let held: HashSet<Input> = [ctrl, left].into();
+        assert!(!panicking(&[ctrl, left], &held));
+    }
+
+    #[test]
     fn a_taken_pointer_is_kept_to_the_picture_s_part_on_its_screen() {
         let screen = (0, 0, 1920, 1080);
         assert_eq!(on_screen((100, 100, 900, 600), screen), (100, 100, 900, 600), "all on: the picture");
@@ -649,7 +714,7 @@ mod tests {
     fn the_key_that_takes_the_mouse_is_the_look_s_own_or_the_key_under_esc() {
         use layout::{Anchor, At, LookBy};
         use engine::mouse_keys;
-        let look = |by, key: Option<&str>| Control::Look { at: At { from: Anchor::Center, dx: 0.0, dy: 0.0 }, w: 0.5, h: 0.5, by, key: key.and_then(Input::named), speed: 1.0 };
+        let look = |by, key: Option<&str>| Control::Look { at: At { from: Anchor::Center, dx: 0.0, dy: 0.0 }, w: 0.5, h: 0.5, by, key: key.and_then(Input::named), speed: 1.0, deadzone: 0.0 };
         assert_eq!(mouse_keys(&[look(LookBy::Always, None)]), [Input::Key(keys::UNDER_ESCAPE)]);
         assert_eq!(mouse_keys(&[look(LookBy::Always, Some("KeyQ"))]), [Input::named("KeyQ").unwrap()]);
         assert!(mouse_keys(&[look(LookBy::Hold, Some("MouseRight"))]).is_empty());

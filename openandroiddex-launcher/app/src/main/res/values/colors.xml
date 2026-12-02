@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Desktop chrome navy: the same family as the taskbar (0xF5121722) and the
-         caption bar (0xFF0a0c10), and the darker end of the icon's background
-         gradient — so the splash the icon sits on is the same surface. -->
-    <color name="dex_chrome">#FF0B1320</color>
+    <!-- Desktop chrome deep violet: Glass Nebula's backdrop family — the same
+         ground as DexTheme's nebula palette (0xFF150b2e) and the darker end of
+         the wallpaper's indigo→violet ramp — so the splash the icon sits on is
+         the same surface the shell opens onto. -->
+    <color name="dex_chrome">#FF150B2E</color>
     <!-- LinuxOnDroid's page colour: DexTheme's dark window, which its home
          screen and its Linux window both paint. Behind the first frame and the
          splash too, so neither opens on a sheet of another colour. -->

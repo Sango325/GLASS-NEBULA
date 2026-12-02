@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open Android DeX</string>
+    <string name="app_name">Glass Nebula</string>
     <string name="settings_label">Settings</string>
     <string name="tm_title">Task Manager</string>
     <string name="tm_cannot_open">Cannot open Task Manager</string>
@@ -27,7 +27,7 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
-    <string name="caption_service_description">Draws the title bar on desktop app windows. Open Android DeX needs this to place a caption inside each window; it does not read or transmit window content.</string>
+    <string name="caption_service_description">Draws the title bar on desktop app windows. Glass Nebula needs this to place a caption inside each window; it does not read or transmit window content.</string>
 
     <!-- ── Settings window ── -->
     <string name="st_title">DeX Settings</string>
@@ -76,6 +76,8 @@
     <string name="st_theme_light_sub">Bright surfaces with dark ink</string>
     <string name="st_theme_paper">Paper</string>
     <string name="st_theme_paper_sub">Warm ink on a matte, grained surface</string>
+    <string name="st_theme_nebula">Nebula</string>
+    <string name="st_theme_nebula_sub">Matte glass in graphite and deep space, blue and violet accents</string>
     <string name="st_paper_texture">Paper finish</string>
     <string name="st_paper_matte">Matte</string>
     <string name="st_paper_matte_sub">Smooth, evenly diffused</string>
@@ -172,7 +174,7 @@
     <string name="st_icons_medium">Medium</string>
     <string name="st_icons_large">Large</string>
     <string name="st_home_app">Home app</string>
-    <string name="st_home_app_yes">Open Android DeX</string>
+    <string name="st_home_app_yes">Glass Nebula</string>
     <string name="st_home_app_yes_sub">Home and the swipe-up gesture come back to the desktop.</string>
     <string name="st_home_app_no">The phone\'s launcher</string>
     <string name="st_home_app_no_sub">Home and the swipe-up gesture leave the desktop. Tap to change it.</string>
@@ -194,7 +196,7 @@
     <string name="st_notif_access">Notification access</string>
     <string name="st_notif_access_on">Granted — the desktop can see the phone’s notifications</string>
     <string name="st_notif_access_off">Not granted — tap to open the phone’s screen for it</string>
-    <string name="st_notif_note">Buttons on the desktop press the posting app’s own buttons. Open Android DeX holds no permission to place, answer or end a call by itself.</string>
+    <string name="st_notif_note">Buttons on the desktop press the posting app’s own buttons. Glass Nebula holds no permission to place, answer or end a call by itself.</string>
     <string name="st_notif_media_note">Notification access is also what lets the quick-settings panel show what is playing. Without it the panel still has volume, but no track controls.</string>
     <string name="st_cursor_render">Pointer rendering</string>
     <string name="st_cursor_render_pc">Computer pointer</string>
@@ -302,6 +304,27 @@
     <string name="st_perf_stream">Lighter video stream</string>
     <string name="st_perf_stream_sub">Bitrate capped at 4 Mbps — steadier over a wireless connection</string>
     <string name="st_perf_note">Your glass, blur and grain settings are kept exactly as they are, and come back when you turn this off.</string>
+    <!-- Glass Nebula performance profiles: presets over the shell\'s own
+         parameters only — no overclocking, no charging bypass. -->
+    <string name="st_perf_profile">Performance profile</string>
+    <string name="st_perf_profile_eco">Eco</string>
+    <string name="st_perf_profile_eco_sub">Reduce quality on: glass, grain and stream bitrate step down</string>
+    <string name="st_perf_profile_balanced">Balanced</string>
+    <string name="st_perf_profile_balanced_sub">The shell at its own settings; nothing is forced</string>
+    <string name="st_perf_profile_performance">Performance</string>
+    <string name="st_perf_profile_performance_sub">Full finish, and the panel runs at its highest refresh rate while the desktop is in front</string>
+    <string name="st_perf_profile_gaming">Gaming</string>
+    <string name="st_perf_profile_gaming_sub">Blur off, and the panel held at its highest refresh rate while the desktop is in front</string>
+    <string name="st_perf_profile_note">A profile is a preset that sets the same switches this window does — it changes only what the shell actually owns, no overclocking and no charging bypass. Re-dial glass and blur afterwards if you like.</string>
+    <!-- Glass Nebula game overlay: the live monitor card over the desktop. -->
+    <string name="st_game_overlay">Game overlay</string>
+    <string name="st_game_overlay_show">Show monitor overlay</string>
+    <string name="st_game_overlay_show_sub">A small card over the desktop with live FPS, CPU, RAM, panel rate and temperature</string>
+    <string name="st_game_overlay_permission">“Display over other apps” is not granted, so the card cannot be drawn. Grant it to this app in Android\'s settings.</string>
+    <string name="st_game_overlay_na">The card shows N/A for anything the device does not report: there is no public Android API for GPU load, and many devices refuse temperature reads. FPS is the streamed frame rate — the panel\'s own refresh rate is shown separately as Hz.</string>
+    <string name="ov_hz_short">Hz</string>
+    <string name="ov_gpu_short">GPU</string>
+    <string name="ov_temp_short">Temp</string>
 
     <string name="st_resolution">Display resolution</string>
     <string name="st_res_note">Changing this keeps your display-size preset, recomputed for the new resolution.</string>
@@ -393,7 +416,7 @@
     <string name="st_scope_stream">Stream and clipboard settings</string>
     <string name="st_scope_display">Display size and language</string>
     <string name="st_resources">Development resources</string>
-    <string name="st_res_repo">Open Android DeX on GitHub</string>
+    <string name="st_res_repo">Glass Nebula on GitHub</string>
     <string name="st_res_repo_sub">Desktop app, launcher and window daemon</string>
     <string name="st_res_daemon">Window daemon source</string>
     <string name="st_res_daemon_sub">The shell-uid service behind window chrome</string>
@@ -432,7 +455,7 @@
     <string name="lx_pad_reverse">Reverse</string>
     <string name="lx_pad_foot">A mouse or keyboard plugged into the phone always works as it normally does.</string>
     <string name="lx_pad_no_overlay">The touchpad needs permission to draw over other apps.</string>
-    <string name="lx_pad_no_service">The pointer cannot click until Open Android DeX is turned on in Accessibility.</string>
+    <string name="lx_pad_no_service">The pointer cannot click until Glass Nebula is turned on in Accessibility.</string>
     <string name="lx_pad_failed">The touchpad could not be opened.</string>
 
     <!-- The phone's screen as the desktop's touchpad, while a computer shows the desktop -->
@@ -463,7 +486,7 @@
 
     <!-- Phone: who owns the Home button -->
     <string name="lx_home_title">Bring Home back here?</string>
-    <string name="lx_home_body">Home and the swipe-up gesture go to the phone\'s own launcher, so leaving an app leaves the desktop. Make Open Android DeX the home app and they come back here instead. Back already does.</string>
+    <string name="lx_home_body">Home and the swipe-up gesture go to the phone\'s own launcher, so leaving an app leaves the desktop. Make Glass Nebula the home app and they come back here instead. Back already does.</string>
     <string name="lx_home_set">Set as home</string>
     <string name="lx_home_not_now">Not now</string>
     <string name="lx_home_no_chooser">This phone has no home-app screen to open.</string>
@@ -521,7 +544,7 @@
     <string name="lx_notif_dismiss">Dismiss</string>
     <string name="lx_notif_now">now</string>
     <string name="lx_notif_gone">That notification is no longer there</string>
-    <string name="lx_notif_grant_body">The phone has not let this desktop see its notifications yet. Turn on notification access for Open Android DeX and calls, messages and alerts will show up here — with the same buttons the phone gives them.</string>
+    <string name="lx_notif_grant_body">The phone has not let this desktop see its notifications yet. Turn on notification access for Glass Nebula and calls, messages and alerts will show up here — with the same buttons the phone gives them.</string>
     <string name="lx_notif_grant_open">Turn on notification access</string>
     <string name="lx_notif_grant_failed">This phone has no notification-access screen to open</string>
     <string name="lx_call_incoming">Incoming call</string>
@@ -644,7 +667,7 @@
     <string name="ln_killed_why_pc">Android probably closed it. It closes some background programs once apps are running more than 32 of them across the phone, and Linux on its own uses most of those.</string>
     <string name="ln_killed_switch">To stop that, turn on Disable child process restrictions in Developer options.</string>
     <string name="ln_killed_switch_pc">To stop that, turn on Disable child process restrictions in the phone\'s Developer options.</string>
-    <string name="ln_killed_connect">To stop that, connect this phone to Open Android DeX on a computer. It switches that limit off.</string>
+    <string name="ln_killed_connect">To stop that, connect this phone to Glass Nebula on a computer. It switches that limit off.</string>
     <string name="ln_killed_off_now">That limit is off on this phone now.</string>
     <string name="ln_dev_options">Developer options</string>
     <string name="ln_close_title">Shut down Linux?</string>
@@ -883,7 +906,7 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="wb_new_code_done">New code set — anyone connected has been signed out</string>
     <string name="wb_allow_control">Allow control</string>
     <string name="wb_allow_control_sub">Clicks become touches and typing goes to the focused field. Off leaves a view-only screen.</string>
-    <string name="wb_control_needs_service">Control needs the Open Android DeX accessibility service, which is off. Turn it on in Settings → Accessibility.</string>
+    <string name="wb_control_needs_service">Control needs the Glass Nebula accessibility service, which is off. Turn it on in Settings → Accessibility.</string>
     <string name="wb_allow_files">Allow files</string>
     <string name="wb_allow_files_sub">Browse and download from the phone, and drop files onto the page to send them here.</string>
     <string name="wb_files_limited">Without all-files access the page can only send files to Downloads, not browse storage.</string>
@@ -1038,8 +1061,8 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="rm_code_title">Type this code on your computer</string>
     <string name="rm_code_preparing">Getting a code ready…</string>
     <string name="rm_code_expires">Expires in %1$s</string>
-    <string name="rm_code_how_app">On your computer, open the Open Android DeX app, go to the Linux tab and type the code shown above.</string>
-    <string name="rm_code_how_cli">No Open Android DeX app on your computer? Type this command in a terminal on your computer instead: dexremote pair %1$s</string>
+    <string name="rm_code_how_app">On your computer, open the Glass Nebula app, go to the Linux tab and type the code shown above.</string>
+    <string name="rm_code_how_cli">No Glass Nebula app on your computer? Type this command in a terminal on your computer instead: dexremote pair %1$s</string>
     <string name="rm_cancel">Cancel</string>
     <string name="rm_paired_ok">%1$s is added and can now connect to this phone\'s Linux.</string>
     <string name="rm_paired_how">To connect, open a terminal on the computer you just added and type:</string>
@@ -1102,9 +1125,9 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="sc_copied">Copied to the clipboard on %s</string>
     <string name="sc_copied_hint">Paste it there.</string>
     <string name="sc_none_title">No computer is connected</string>
-    <string name="sc_none_body">Start Open Android DeX on your computer and connect this phone. Then send again.</string>
+    <string name="sc_none_body">Start Glass Nebula on your computer and connect this phone. Then send again.</string>
     <string name="sc_silent_title">Your computer didn\'t answer</string>
-    <string name="sc_silent_body">Check that Open Android DeX is still open there, then try again.</string>
+    <string name="sc_silent_body">Check that Glass Nebula is still open there, then try again.</string>
     <string name="sc_off">Send to computer is turned off on %s</string>
     <string name="sc_failed">It didn\'t arrive</string>
     <string name="sc_failed_lost">The connection to %s was lost. Send it again.</string>
@@ -1304,7 +1327,7 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="hm_limit_vendor">Some Samsung and other phones give it another name. On Android 12 and 13 some have it under Feature flags as settings_enable_monitor_phantom_procs, which you turn off. Search Developer options for “child process” or “phantom”.</string>
     <string name="hm_limit_keep_on">Leave Developer options on: turning them off turns the limit back on.</string>
     <string name="hm_limit_no_switch">No switch on your phone?</string>
-    <string name="hm_limit_computer">Connect the phone to Open Android DeX on a computer and it switches the limit off for you. Or run these with adb, from a computer or on the phone with Wireless debugging:</string>
+    <string name="hm_limit_computer">Connect the phone to Glass Nebula on a computer and it switches the limit off for you. Or run these with adb, from a computer or on the phone with Wireless debugging:</string>
     <string name="hm_limit_commands_note">The first stops Android undoing the second after a restart. The third switches the limit off entirely, from Android 12L.</string>
     <string name="hm_limit_open_dev">Open Developer options</string>
     <string name="hm_limit_open_about">Open About phone</string>
@@ -1577,8 +1600,8 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="em_chg_wifi_back">The phone is on Wi-Fi again</string>
     <string name="em_chg_lan_new">Another of the phone\'s addresses is new</string>
     <string name="em_chg_up">Browsers can reach the phone again</string>
-    <string name="em_chg_remote_on">Remote access is on: computers you added in Open Android DeX can reach the phone</string>
-    <string name="em_chg_remote_off">Remote access is off: computers with Open Android DeX cannot reach the phone</string>
+    <string name="em_chg_remote_on">Remote access is on: computers you added in Glass Nebula can reach the phone</string>
+    <string name="em_chg_remote_off">Remote access is off: computers with Glass Nebula cannot reach the phone</string>
     <string name="em_route_down">LinuxOnDroid is not running on the phone, so no browser can reach the phone. Someone at the phone has to open LinuxOnDroid</string>
     <string name="em_route_port">Another app on the phone uses port %1$d, so no browser can reach the phone. Restarting the phone usually frees the port</string>
     <string name="em_route_failed">The phone cannot let browsers in right now</string>
@@ -1593,8 +1616,8 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="em_also_at">%1$s address</string>
     <string name="em_sign_in">Sign in without a code</string>
     <string name="em_sign_in_life">Works once, for 24 hours</string>
-    <string name="em_sec_computers">Computers with Open Android DeX</string>
-    <string name="em_computers_on">Computers you added in Open Android DeX reach this phone wherever the phone is, with nothing to type</string>
+    <string name="em_sec_computers">Computers with Glass Nebula</string>
+    <string name="em_computers_on">Computers you added in Glass Nebula reach this phone wherever the phone is, with nothing to type</string>
     <string name="em_computers_down">Computers you added cannot reach the phone now, because LinuxOnDroid is not running on the phone</string>
     <string name="em_sec_how">How to sign in</string>
     <string name="em_how_link">On the computer, open a sign-in link from this email, then press Sign in. Each link works once, for 24 hours, and the links in the next email replace the links in this email.</string>
@@ -1664,4 +1687,53 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="pr_easy_title">Turn on Easy access?</string>
     <string name="pr_easy_body">A computer you have allowed can then see this phone\'s screen at any time, with nobody at this phone, even while this phone is locked. Android shows no question on this phone first, and still shows a sign while the screen is shared. With control on, the computer can also tap and type on this phone. Only computers allowed with the code on this phone can connect. Easy access can be turned off here at any time.</string>
     <string name="pr_easy_yes">Turn on</string>
+
+    <!-- ── Glass Nebula: control layout editor ── -->
+    <!-- Profiles use the shared format "glass-nebula.game-controls", the same
+         one the Windows mapper reads. Performance profiles and the game
+         overlay use the st_perf_profile_* / st_game_overlay_* / ov_* strings
+         defined earlier in this file. -->
+    <string name="gn_layout_title">Control layout editor</string>
+    <string name="gn_layout_edit">Edit game controls</string>
+    <string name="gn_layout_edit_sub">Keys, joystick and camera zones for a game — imported and exported as one portable profile</string>
+    <string name="gn_layout_add_stick">Add joystick</string>
+    <string name="gn_layout_add_look">Add camera zone</string>
+    <string name="gn_layout_add_button">Add button</string>
+    <string name="gn_layout_delete">Remove</string>
+    <string name="gn_layout_key">Key</string>
+    <string name="gn_layout_key_none">None</string>
+    <string name="gn_layout_size">Size</string>
+    <string name="gn_layout_deadzone">Dead zone</string>
+    <string name="gn_layout_sensitivity">Sensitivity</string>
+    <string name="gn_layout_hold">Hold</string>
+    <string name="gn_layout_tap">Tap</string>
+    <string name="gn_layout_profile_name">Profile name</string>
+    <string name="gn_layout_game">Game package</string>
+    <string name="gn_layout_import">Import profile</string>
+    <string name="gn_layout_export">Export profile</string>
+    <string name="gn_layout_import_failed">Could not import the profile — not a glass-nebula.game-controls file</string>
+    <string name="gn_layout_export_done">Profile exported</string>
+    <string name="gn_layout_export_failed">Could not export the profile</string>
+    <string name="gn_layout_reset">Reset layout</string>
+    <string name="gn_layout_reset_confirm">Remove every control from this layout?</string>
+    <string name="gn_layout_wide">Wide screens</string>
+    <string name="gn_layout_tall">Tall screens</string>
+
+    <!-- ── Glass Nebula: panic switch ── -->
+    <!-- The emergency off: the key combination below, pressed anywhere, stops
+         the game controls and, if releaseHeld is set, releases every key they
+         were holding down. -->
+    <string name="gn_panic_title">Emergency off</string>
+    <string name="gn_panic_sub">Stops the game controls at once and releases every key they hold down</string>
+    <string name="gn_panic_keys">Emergency key combination</string>
+    <string name="gn_panic_keys_sub">Press these keys together, in a game or anywhere, to switch the controls off</string>
+    <string name="gn_panic_release_held">Release held keys</string>
+    <string name="gn_panic_release_held_sub">When the emergency combination fires, also release every key the controls are holding down</string>
+    <string name="gn_panic_triggered">Game controls switched off. All held keys were released.</string>
+    <string name="gn_panic_triggered_no_held">Game controls switched off.</string>
+
+    <!-- ── Glass Nebula: honest statuses ── -->
+    <string name="gn_status_na">N/A</string>
+    <string name="gn_status_device_test_required">DEVICE TEST REQUIRED</string>
+    <string name="gn_status_device_test_sub">Not yet verified on a real phone. It may not work — check it yourself before relying on it.</string>
 </resources>

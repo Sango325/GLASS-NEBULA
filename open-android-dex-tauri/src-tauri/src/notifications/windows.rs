@@ -79,7 +79,7 @@ pub fn start(app: &AppHandle, clicked: fn(Click)) {
     // A run with no Start-menu shortcut (the portable build, `tauri dev`) has
     // its name and icon from here; an installed one has both already.
     let icon = our_icon(app);
-    name(OURS, "Open Android DeX", icon.as_deref());
+    name(OURS, "Glass Nebula", icon.as_deref());
 }
 
 /// This app's icon as a file, for its own identity: Windows reads it from one.
@@ -96,7 +96,7 @@ fn our_icon(app: &AppHandle) -> Option<PathBuf> {
 pub fn system() -> (&'static str, String) {
     match notifier(OURS).and_then(|n| n.Setting()) {
         Ok(NotificationSetting::DisabledForApplication) => {
-            ("off", "Windows has notifications turned off for Open Android DeX.".into())
+            ("off", "Windows has notifications turned off for Glass Nebula.".into())
         }
         Ok(NotificationSetting::DisabledForUser) => ("off", "Notifications are turned off in Windows' settings.".into()),
         Ok(NotificationSetting::DisabledByGroupPolicy) => {

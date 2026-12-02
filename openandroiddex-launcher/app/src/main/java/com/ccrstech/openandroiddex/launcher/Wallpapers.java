@@ -1,5 +1,6 @@
 package com.ccrstech.openandroiddex.launcher;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -51,6 +52,16 @@ final class Wallpapers {
          * like an object under a lamp rather than a gradient.
          */
         final int vignette;
+        /**
+         * A drawable resource (a vector) rendering the same backdrop, or 0
+         * when the painted render is the only one. Preferred whenever a caller
+         * has a {@link Context} to hand — see the {@code drawable(Context, ...)}
+         * overloads — because the vector is resolution-exact; the painted
+         * palette above
+         * is the fallback that keeps every context-less caller (and the
+         * previews) drawing the same wallpaper without one.
+         */
+        final int res;
 
         Spec(String id, String name, int[] base, int[][] blooms) {
             this(id, name, base, blooms, false, 0);
@@ -61,12 +72,18 @@ final class Wallpapers {
         }
 
         Spec(String id, String name, int[] base, int[][] blooms, boolean light, int vignette) {
+            this(id, name, base, blooms, light, vignette, 0);
+        }
+
+        Spec(String id, String name, int[] base, int[][] blooms, boolean light, int vignette,
+                int res) {
             this.id = id;
             this.name = name;
             this.base = base;
             this.blooms = blooms;
             this.light = light;
             this.vignette = vignette;
+            this.res = res;
         }
     }
 
@@ -152,6 +169,31 @@ final class Wallpapers {
                             {0x4ed8b878, 82, 78, 60},   // warm bounce, lower right
                             {0x38a08f5e, 8, 96, 46},    // the shaded corner
                     }, true, 0x8c4e4224),
+            // Glass Nebula's own pair: the cosmic backdrops its theme was
+            // drawn against — deep space from indigo down to violet, blue
+            // clouds, bright magenta cores, and the violet sibling for the
+            // same in a different key. Each carries its vector drawable
+            // (res/drawable/wallpaper_nebula_*) beside the painted palette,
+            // painted from the SAME colours, so whichever renderer a caller
+            // reaches them through shows the same sky. Registered here like
+            // every other backdrop — they are wallpapers, not manifest-declared
+            // screens.
+            new Spec("nebula_blue", "Nebula Blue",
+                    new int[]{0xFF0f0a2e, 0xFF1b1044, 0xFF2a1563},
+                    new int[][]{
+                            {0x666d5bff, 24, 28, 62},   // the blue cloud, upper left
+                            {0x66d946ef, 74, 58, 44},   // the bright magenta core
+                            {0x778b5cf6, 62, 80, 52},   // violet rising from below
+                            {0x33c4b5fd, 40, 10, 40},   // the faint lavender far bloom
+                    }, false, 0x660a0718, R.drawable.wallpaper_nebula_blue),
+            new Spec("nebula_violet", "Nebula Violet",
+                    new int[]{0xFF140a33, 0xFF221047, 0xFF311760},
+                    new int[][]{
+                            {0x778b5cf6, 26, 32, 60},   // the violet nebula, upper left
+                            {0x66e14ad2, 76, 62, 50},   // the bright magenta core
+                            {0x556d5bff, 70, 16, 46},   // the blue cloud overhead
+                            {0x33d0b0ff, 44, 88, 40},   // light lavender along the bottom
+                    }, false, 0x660b0718, R.drawable.wallpaper_nebula_violet),
     };
 
     static Spec spec(String id) {
@@ -175,7 +217,11 @@ final class Wallpapers {
     private static final int RENDER_MAX = 720;
 
     static Drawable drawable(String id, int dimPercent) {
-        return drawable(id, dimPercent, 0, PaperTexture.MATTE);
+        return drawable(null, id, dimPercent);
+    }
+
+    static Drawable drawable(String id, int dimPercent, int grainAlpha, String texture) {
+        return drawable(null, id, dimPercent, grainAlpha, texture);
     }
 
     /**
@@ -185,15 +231,64 @@ final class Wallpapers {
      * because the desktop is a surface too — grain that stopped at the edge of
      * the taskbar would read as a texture applied to widgets rather than a
      * matte finish over the whole thing.
+     *
+         * Passing a {@link Context} is preferred: the resource-backed wallpapers
+         * ({@code Spec.res}) then render from their vector, which is
+     * resolution-exact at any display size. Without one the painted palette is
+     * the renderer — same colours, and it is what keeps the context-less call
+     * sites already in the shell drawing these wallpapers correctly.
      */
-    static Drawable drawable(String id, int dimPercent, int grainAlpha, String texture) {
-        return new WallpaperDrawable(spec(id), Math.max(0, Math.min(80, dimPercent)),
-                Math.max(0, Math.min(255, grainAlpha)), texture);
+    static Drawable drawable(Context ctx, String id, int dimPercent) {
+        return drawable(ctx, id, dimPercent, 0, PaperTexture.MATTE);
+    }
+
+    static Drawable drawable(Context ctx, String id, int dimPercent, int grainAlpha,
+            String texture) {
+        Spec spec = spec(id);
+        int dim = Math.max(0, Math.min(80, dimPercent));
+        int grain = Math.max(0, Math.min(255, grainAlpha));
+        if (spec.res != 0 && ctx != null) {
+            try {
+                Drawable d = ctx.getDrawable(spec.res);
+                if (d != null) return new ResourceDrawable(d.mutate(), dim, grain, texture);
+            } catch (android.content.res.Resources.NotFoundException ignored) {
+                // fall through to the painted render rather than crash a
+                // desktop over a missing resource
+            }
+        }
+        return new WallpaperDrawable(spec, dim, grain, texture);
     }
 
     /** A fixed-size render, for the picker's thumbnails. */
     static Bitmap thumbnail(String id, int w, int h, int dimPercent) {
-        Bitmap bmp = render(spec(id), Math.max(1, w), Math.max(1, h));
+        return thumbnail(null, id, w, h, dimPercent);
+    }
+
+    /**
+     * The picker's thumbnail; the vector render when a {@link Context} is at
+     * hand and the wallpaper has one, the painted render otherwise.
+     */
+    static Bitmap thumbnail(Context ctx, String id, int w, int h, int dimPercent) {
+        Spec spec = spec(id);
+        int cw = Math.max(1, w), ch = Math.max(1, h);
+        Bitmap bmp;
+        if (spec.res != 0 && ctx != null) {
+            bmp = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bmp);
+            try {
+                Drawable d = ctx.getDrawable(spec.res);
+                // mutate: the bounds set here must not leak into whatever else
+                // is holding the shared constant state
+                if (d != null) {
+                    d.mutate().setBounds(0, 0, cw, ch);
+                    d.draw(c);
+                }
+            } catch (android.content.res.Resources.NotFoundException ignored) {
+                bmp = render(spec, cw, ch);
+            }
+        } else {
+            bmp = render(spec, cw, ch);
+        }
         if (dimPercent > 0) {
             Canvas c = new Canvas(bmp);
             c.drawColor(Color.argb(Math.round(255 * dimPercent / 100f), 0, 0, 0));
@@ -242,6 +337,60 @@ final class Wallpapers {
         }
         paint.setShader(null);
         return bmp;
+    }
+
+    /**
+     * A resource-backed backdrop: the vector drawable scaled to the surface,
+     * then the same dim scrim and Paper-mode grain the painted backdrops take,
+     * so a res-backed wallpaper is indistinguishable in finish from the rest.
+     */
+    private static final class ResourceDrawable extends Drawable {
+
+        private final Drawable res;
+        private final int dim;
+        private final Paint grain;
+
+        ResourceDrawable(Drawable res, int dim, int grainAlpha, String texture) {
+            this.res = res;
+            this.dim = dim;
+            if (grainAlpha > 0) {
+                grain = new Paint(Paint.FILTER_BITMAP_FLAG);
+                grain.setAlpha(grainAlpha);
+                grain.setShader(new android.graphics.BitmapShader(PaperTexture.tile(texture),
+                        Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+            } else {
+                grain = null;
+            }
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            if (b.width() <= 0 || b.height() <= 0) return;
+            res.setBounds(b);
+            res.draw(canvas);
+            if (dim > 0) {
+                canvas.drawColor(Color.argb(Math.round(255 * dim / 100f), 0, 0, 0));
+            }
+            if (grain != null) {
+                canvas.drawRect(b, grain);
+            }
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            res.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter colorFilter) {
+            res.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 
     /**

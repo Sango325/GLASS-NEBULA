@@ -25,6 +25,21 @@ final class Glass {
     private Glass() {
     }
 
+    /**
+     * The blur the shell may honestly draw behind one of its surfaces: the
+     * slider's radius, but 0 when the device cannot blur.
+     *
+     * One answer for every caller, so "blur off" and "blur the device cannot
+     * render" land in the same place and nothing downstream ever has to guess.
+     * When this is 0 the surfaces stay translucent anyway — the transparency
+     * slider is pure alpha and works everywhere — the design just falls back
+     * to see-through glass rather than faking a frosted one.
+     */
+    static int radiusPx(Context ctx, float densityDpi) {
+        if (!blurSupported(ctx)) return 0;
+        return DexTheme.of(ctx).blurPx(densityDpi);
+    }
+
     static boolean blurSupported(Context ctx) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
         try {
@@ -41,8 +56,8 @@ final class Glass {
      */
     @SuppressWarnings("deprecation")   // FLAG_BLUR_BEHIND is live again since API 31
     static void apply(Context ctx, WindowManager.LayoutParams lp, float densityDpi) {
-        int radius = DexTheme.of(ctx).blurPx(densityDpi);
-        if (radius <= 0 || !blurSupported(ctx)) return;
+        int radius = radiusPx(ctx, densityDpi);
+        if (radius <= 0) return;
         lp.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
         lp.setBlurBehindRadius(radius);
     }
@@ -56,8 +71,8 @@ final class Glass {
      */
     @SuppressWarnings("deprecation")
     static void apply(Context ctx, PopupWindow popup, float densityDpi) {
-        int radius = DexTheme.of(ctx).blurPx(densityDpi);
-        if (radius <= 0 || !blurSupported(ctx) || !popup.isShowing()) return;
+        int radius = radiusPx(ctx, densityDpi);
+        if (radius <= 0 || !popup.isShowing()) return;
         try {
             View root = popup.getContentView().getRootView();
             WindowManager.LayoutParams lp = (WindowManager.LayoutParams) root.getLayoutParams();

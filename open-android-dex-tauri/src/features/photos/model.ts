@@ -59,7 +59,7 @@ export interface KeepView {
   on: boolean;
   scope: "new" | "all";
   folder: string;
-  /** "Pictures › Open Android DeX › Galaxy S24". */
+  /** "Pictures › Glass Nebula › Galaxy S24". */
   shown: string;
   status: string;
   /** Said beside the status: the folder is inside OneDrive. */

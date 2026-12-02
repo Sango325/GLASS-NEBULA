@@ -546,7 +546,7 @@ fn reach_or_start(app: &tauri::AppHandle, serial: &str, phone: &str, warm: bool)
         return Ok(s);
     }
     if STOPPED.load(Ordering::SeqCst) {
-        return Err("Open Android DeX is closing.".into());
+        return Err("Glass Nebula is closing.".into());
     }
     let s = Arc::new(start(app, serial, phone, warm)?);
     {
@@ -558,7 +558,7 @@ fn reach_or_start(app: &tauri::AppHandle, serial: &str, phone: &str, warm: bool)
         }
     }
     s.stop();
-    Err("Open Android DeX is closing.".into())
+    Err("Glass Nebula is closing.".into())
 }
 
 /// `phone`'s server reached over `serial`, if there is one to reach: up, or

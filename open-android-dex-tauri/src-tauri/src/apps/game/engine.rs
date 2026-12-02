@@ -90,7 +90,7 @@ impl Input {
         }
     }
 
-    /// Whether a control may have it: not one of Open Android DeX's own keys.
+    /// Whether a control may have it: not one of Glass Nebula's own keys.
     pub fn bindable(self) -> bool {
         match self {
             Input::Key(k) => k.bindable(),
@@ -146,9 +146,17 @@ enum Ctl {
         at: Pt,
         key: Option<Input>,
         press: Press,
+        /// The least its finger stays down once pressed (a `hold_ms` of 0: HOLD_MIN).
+        hold: Duration,
+        /// Its own key is down, whatever the chord says.
+        key_down: bool,
+        /// Keys that must be down with its own for the button to be.
+        chord: Vec<Input>,
+        /// Of those, the ones down now.
+        chord_down: Vec<Input>,
         held: bool,
         down_at: Option<Duration>,
-        /// When its finger goes up (a tap's end, or a hold's let-go not sooner than HOLD_MIN).
+        /// When its finger goes up (a tap's end, or a hold's let-go not sooner than `hold`).
         up_at: Option<Duration>,
     },
     Look {
@@ -157,6 +165,9 @@ enum Ctl {
         by: LookBy,
         key: Option<Input>,
         speed: f32,
+        /// The share of its half size at its centre where movement is not
+        /// sent: the small drifts of a resting hand stay in it.
+        deadzone: f32,
         /// Its key is held (a `Hold` look).
         held: bool,
         /// Esc gave the mouse back while its key was held: nothing until the key is let go and pressed again.
@@ -231,7 +242,7 @@ impl Engine {
             .controls
             .iter()
             .map(|c| match c {
-                Control::Stick { at, size, up, left, down, right } => Ctl::Stick {
+                Control::Stick { at, size, up, left, down, right, .. } => Ctl::Stick {
                     centre: at.point(w, h),
                     radius: size * s,
                     keys: [*up, *left, *down, *right],
@@ -239,10 +250,19 @@ impl Engine {
                     finger: None,
                     path: Vec::new(),
                 },
-                Control::Button { at, key, press } => {
-                    Ctl::Button { at: at.point(w, h), key: *key, press: *press, held: false, down_at: None, up_at: None }
-                }
-                Control::Look { at, w: aw, h: ah, by, key, speed } => {
+                Control::Button { at, key, press, hold_ms, chord } => Ctl::Button {
+                    at: at.point(w, h),
+                    key: *key,
+                    press: *press,
+                    hold: if *hold_ms > 0 { Duration::from_millis(u64::from(*hold_ms)) } else { HOLD_MIN },
+                    key_down: false,
+                    chord: chord.clone(),
+                    chord_down: Vec::new(),
+                    held: false,
+                    down_at: None,
+                    up_at: None,
+                },
+                Control::Look { at, w: aw, h: ah, by, key, speed, deadzone } => {
                     let (centre, half) = fit(at.point(w, h), (aw * s / 2.0, ah * s / 2.0), w, h);
                     Ctl::Look {
                         centre,
@@ -250,6 +270,7 @@ impl Engine {
                         by: *by,
                         key: *key,
                         speed: *speed,
+                        deadzone: *deadzone,
                         held: false,
                         freed: false,
                         finger: None,
@@ -322,7 +343,7 @@ impl Engine {
     }
 
     fn input(&mut self, input: Input, down: bool, now: Duration) {
-        // Open Android DeX's own: Esc gives the mouse back; an `Always` look's key (the key under Esc
+        // Glass Nebula's own: Esc gives the mouse back; an `Always` look's key (the key under Esc
         // unless it has one) takes it for that look, moves it from another, or gives it back.
         if input == Input::Key(ESCAPE) {
             if down {
@@ -368,34 +389,65 @@ impl Engine {
                         }
                     }
                 }
-                Ctl::Button { key, press, held, down_at, up_at, .. } => {
-                    if *key != Some(input) {
+                Ctl::Button { key, press, held, down_at, up_at, hold, key_down, chord, chord_down, .. } => {
+                    let own = *key == Some(input);
+                    let member = chord.contains(&input);
+                    if !own && !member {
                         continue;
                     }
-                    if down {
-                        if *held || down_at.is_some() {
-                            // A repeat, or pressed again while still down: one press.
-                            // A hold's let-go waiting on HOLD_MIN waits for the key again.
-                            *held = true;
-                            if *press == Press::Hold {
-                                *up_at = None;
+                    // A chord key's let-go lets the button go, as its own key's would.
+                    if member {
+                        if down {
+                            if !chord_down.contains(&input) {
+                                chord_down.push(input);
                             }
-                            continue;
+                        } else {
+                            chord_down.retain(|c| *c != input);
+                            if *held {
+                                *held = false;
+                                if *press == Press::Hold {
+                                    if let Some(d) = *down_at {
+                                        *up_at = Some((*d + *hold).max(now));
+                                    }
+                                }
+                            }
                         }
-                        if made >= room {
-                            continue;
+                    }
+                    let ready = chord.iter().all(|c| chord_down.contains(c));
+                    if own {
+                        *key_down = down;
+                        if down {
+                            if *held || down_at.is_some() {
+                                // A repeat, or pressed again while still down: one press.
+                                // A hold's let-go waiting on `hold` waits for the key again.
+                                *held = true;
+                                if *press == Press::Hold {
+                                    *up_at = None;
+                                }
+                                continue;
+                            }
+                            if !ready || made >= room {
+                                continue;
+                            }
+                            made += 1;
+                            *held = true;
+                            *down_at = Some(now);
+                            *up_at = if *press == Press::Tap { Some(now + TAP) } else { None };
+                        } else {
+                            *held = false;
+                            if *press == Press::Hold {
+                                if let Some(d) = *down_at {
+                                    *up_at = Some((*d + *hold).max(now));
+                                }
+                            }
                         }
+                    } else if down && ready && *key_down && down_at.is_none() && *press == Press::Hold && made < room {
+                        // The last chord key pressed while the button's own key is
+                        // already held: the hold starts now (a tap waits for its key).
                         made += 1;
                         *held = true;
                         *down_at = Some(now);
-                        *up_at = if *press == Press::Tap { Some(now + TAP) } else { None };
-                    } else {
-                        *held = false;
-                        if *press == Press::Hold {
-                            if let Some(d) = *down_at {
-                                *up_at = Some((d + HOLD_MIN).max(now));
-                            }
-                        }
+                        *up_at = None;
                     }
                 }
                 Ctl::Look { by: LookBy::Hold, key, held, freed, finger, relift_at, .. } => {
@@ -534,7 +586,7 @@ impl Engine {
                         }
                     }
                 }
-                Ctl::Look { centre, half, finger, moved_at, relift_at, pending, moved_last, .. } => {
+                Ctl::Look { centre, half, finger, moved_at, relift_at, pending, moved_last, deadzone, .. } => {
                     if let Some(r) = *relift_at {
                         if now >= r {
                             *relift_at = None;
@@ -553,6 +605,17 @@ impl Engine {
                     }
                     if *pending != (0.0, 0.0) && now.saturating_sub(*moved_last) >= MOVE_EVERY {
                         let q = (p.0 + pending.0, p.1 + pending.1);
+                        // The dead zone at the zone's centre: while the finger still
+                        // sits in it and the movement would too, nothing is sent —
+                        // the small drifts of a resting hand stay there. It is a
+                        // threshold to cross, not a scale: once the movement leads
+                        // out of it, or the finger is out already, all moves as ever.
+                        let dz = (half.0 * *deadzone, half.1 * *deadzone);
+                        let within = |t: Pt| (t.0 - centre.0).abs() < dz.0 && (t.1 - centre.1).abs() < dz.1;
+                        if within(p) && within(q) {
+                            *moved_last = now;
+                            continue;
+                        }
                         *pending = (0.0, 0.0);
                         *moved_last = now;
                         let edge = (half.0 * 2.0 * LOOK_EDGE, half.1 * 2.0 * LOOK_EDGE);
@@ -703,13 +766,13 @@ mod tests {
         e.tick(ms(t));
     }
     fn wasd() -> Control {
-        Control::Stick { at: at(Anchor::BottomLeft, 0.3, -0.3), size: 0.15, up: key("KeyW"), left: key("KeyA"), down: key("KeyS"), right: key("KeyD") }
+        Control::Stick { at: at(Anchor::BottomLeft, 0.3, -0.3), size: 0.15, deadzone: 0.0, up: key("KeyW"), left: key("KeyA"), down: key("KeyS"), right: key("KeyD") }
     }
     fn button(k: &str, p: Press) -> Control {
-        Control::Button { at: at(Anchor::BottomRight, -0.2, -0.2), key: key(k), press: p }
+        Control::Button { at: at(Anchor::BottomRight, -0.2, -0.2), key: key(k), press: p, hold_ms: 0, chord: Vec::new() }
     }
     fn look(by: LookBy, k: Option<&str>, speed: f32) -> Control {
-        Control::Look { at: at(Anchor::Right, -0.4, 0.0), w: 0.6, h: 0.6, by, key: k.and_then(key), speed }
+        Control::Look { at: at(Anchor::Right, -0.4, 0.0), w: 0.6, h: 0.6, by, key: k.and_then(key), speed, deadzone: 0.0 }
     }
 
     #[test]
@@ -781,7 +844,7 @@ mod tests {
 
     #[test]
     fn a_fire_button_on_the_left_click_is_let_go_after_the_mouse_is_given_back() {
-        let fire = Control::Button { at: at(Anchor::BottomRight, -0.2, -0.2), key: key("MouseLeft"), press: Press::Hold };
+        let fire = Control::Button { at: at(Anchor::BottomRight, -0.2, -0.2), key: key("MouseLeft"), press: Press::Hold, hold_ms: 0, chord: Vec::new() };
         let mut e = Engine::new(&[look(LookBy::Hold, Some("MouseRight"), 1.0), fire], (1280, 720), 160);
         e.handle(Event::Input { input: key("MouseRight").unwrap(), down: true }, ms(0));
         e.handle(Event::Input { input: Input::Mouse(MouseButton::Left), down: true }, ms(10));
@@ -918,7 +981,7 @@ mod tests {
 
     /// Two `Always` looks, each with its own key: in the left and the right half of the picture.
     fn two_looks(first: Option<&str>, second: Option<&str>) -> [Control; 2] {
-        let area = |from, k: Option<&str>| Control::Look { at: at(from, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Always, key: k.and_then(key), speed: 1.0 };
+        let area = |from, k: Option<&str>| Control::Look { at: at(from, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Always, key: k.and_then(key), speed: 1.0, deadzone: 0.0 };
         [area(Anchor::Left, first), area(Anchor::Right, second)]
     }
 
@@ -1010,7 +1073,7 @@ mod tests {
     #[test]
     fn a_look_area_larger_than_the_picture_is_kept_to_it_and_never_stalls() {
         // An imported file: 8 shorter sides wide, on a 1280 × 720 picture.
-        let big = Control::Look { at: at(Anchor::Center, 0.0, 0.0), w: 8.0, h: 8.0, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0 };
+        let big = Control::Look { at: at(Anchor::Center, 0.0, 0.0), w: 8.0, h: 8.0, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0, deadzone: 0.0 };
         let mut e = Engine::new(&[big], (1280, 720), 160);
         e.handle(Event::Input { input: key("MouseRight").unwrap(), down: true }, ms(0));
         let (mut at_edge, mut back, mut last_x, mut t) = (0, 0, 0u16, 1);
@@ -1050,7 +1113,7 @@ mod tests {
             }
             false
         };
-        let area = Control::Look { at: at(Anchor::Center, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0 };
+        let area = Control::Look { at: at(Anchor::Center, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0, deadzone: 0.0 };
         let mut e = Engine::new(&[area.clone()], (1280, 720), 160);
         e.handle(Event::Input { input: key("MouseRight").unwrap(), down: true }, ms(0));
         for (t, dx) in [(1, f32::NAN), (30, 3.0), (50, f32::INFINITY), (80, f32::NEG_INFINITY)] {
@@ -1069,8 +1132,8 @@ mod tests {
 
     #[test]
     fn a_held_look_takes_over_from_the_always_look_one_finger_at_a_time() {
-        let always = Control::Look { at: at(Anchor::Left, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Always, key: key("KeyQ"), speed: 1.0 };
-        let held = Control::Look { at: at(Anchor::Right, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0 };
+        let always = Control::Look { at: at(Anchor::Left, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Always, key: key("KeyQ"), speed: 1.0, deadzone: 0.0 };
+        let held = Control::Look { at: at(Anchor::Right, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0, deadzone: 0.0 };
         let mut e = Engine::new(&[always, held], (1280, 720), 160);
         let ids = |e: &Engine| e.fingers().iter().map(|f| f.id).collect::<Vec<_>>();
         let moved = |e: &mut Engine, t: u64| e.handle(Event::Delta { dx: 3.0, dy: 0.0 }, ms(t));
@@ -1209,5 +1272,86 @@ mod tests {
         }
         assert!(!Input::named("Escape").unwrap().bindable());
         assert!(Input::named("MouseBack").unwrap().bindable());
+    }
+
+    #[test]
+    fn a_chord_holds_its_button_while_all_its_keys_are_down() {
+        let b = Control::Button {
+            at: at(Anchor::BottomRight, -0.2, -0.2),
+            key: key("Digit1"),
+            press: Press::Hold,
+            hold_ms: 0,
+            chord: vec![key("ShiftLeft").unwrap()],
+        };
+        let mut e = Engine::new(&[b], (1280, 720), 160);
+        assert!(e.bound().contains(&key("ShiftLeft").unwrap()), "the chord key is the controls' too");
+        // Its own key alone: nothing.
+        press(&mut e, "Digit1", true, 0);
+        assert!(e.fingers().is_empty());
+        press(&mut e, "Digit1", false, 5);
+        // The chord key held alone: nothing — the button waits for its own key.
+        press(&mut e, "ShiftLeft", true, 10);
+        assert!(e.fingers().is_empty());
+        // The chord complete: down.
+        press(&mut e, "Digit1", true, 11);
+        assert_eq!(e.fingers().len(), 1);
+        // Its own key's let-go lets it go — after its least hold, as a hold's.
+        press(&mut e, "Digit1", false, 20);
+        run(&mut e, 60);
+        assert!(e.fingers().is_empty());
+        // Shift still held: its key alone is the chord complete again.
+        press(&mut e, "Digit1", true, 70);
+        assert_eq!(e.fingers().len(), 1);
+        press(&mut e, "Digit1", false, 80);
+        run(&mut e, 120);
+        assert!(e.fingers().is_empty());
+        // The chord key let go: the same key press is nothing.
+        press(&mut e, "ShiftLeft", false, 130);
+        press(&mut e, "Digit1", true, 140);
+        assert!(e.fingers().is_empty());
+        // The last chord key pressed while its own key is held: the hold starts.
+        press(&mut e, "ShiftLeft", true, 150);
+        assert_eq!(e.fingers().len(), 1);
+        // A chord key's let-go lets it go, as its own key's would.
+        press(&mut e, "ShiftLeft", false, 160);
+        run(&mut e, 200);
+        assert!(e.fingers().is_empty());
+    }
+
+    #[test]
+    fn a_hold_ms_keeps_the_finger_down_at_least_so_long() {
+        let b = Control::Button { at: at(Anchor::BottomRight, -0.2, -0.2), key: key("Space"), press: Press::Hold, hold_ms: 200, chord: Vec::new() };
+        let mut e = Engine::new(&[b], (1280, 720), 160);
+        press(&mut e, "Space", true, 0);
+        press(&mut e, "Space", false, 5);
+        run(&mut e, 199);
+        assert_eq!(e.fingers().len(), 1, "still down at 199 ms, the key let go at 5");
+        run(&mut e, 200);
+        assert!(e.fingers().is_empty(), "up at 200 ms");
+        // Held longer: up with the key, as ever.
+        press(&mut e, "Space", true, 300);
+        run(&mut e, 400);
+        assert_eq!(e.fingers().len(), 1);
+        press(&mut e, "Space", false, 600);
+        assert!(e.fingers().is_empty());
+    }
+
+    #[test]
+    fn a_look_s_dead_zone_holds_the_small_drifts_at_the_centre() {
+        // Half size 0.25 of 720 = 180 px; the dead zone is half of that: 90 px each way.
+        let area = Control::Look { at: at(Anchor::Center, 0.0, 0.0), w: 0.5, h: 0.5, by: LookBy::Hold, key: key("MouseRight"), speed: 1.0, deadzone: 0.5 };
+        let mut e = Engine::new(&[area], (1280, 720), 160);
+        press(&mut e, "MouseRight", true, 0);
+        e.handle(Event::Delta { dx: 2.0, dy: 0.0 }, ms(10));
+        run(&mut e, 18);
+        assert_eq!(e.fingers()[0].x, 640, "inside the dead zone: still at the centre");
+        // A movement leading out of it applies, and takes what had gathered.
+        e.handle(Event::Delta { dx: 100.0, dy: 0.0 }, ms(20));
+        run(&mut e, 28);
+        assert_eq!(e.fingers()[0].x, 742, "2 had gathered inside, then 100 more");
+        // Out of the dead zone, the smallest move moves.
+        e.handle(Event::Delta { dx: 2.0, dy: 0.0 }, ms(30));
+        run(&mut e, 38);
+        assert_eq!(e.fingers()[0].x, 744);
     }
 }

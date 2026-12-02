@@ -26,7 +26,7 @@
         <item quantity="one">%d 个应用</item>
         <item quantity="other">%d 个应用</item>
     </plurals>
-    <string name="caption_service_description">在桌面应用窗口上绘制标题栏。Open Android DeX 需要它把标题栏放进每个窗口内部；它不会读取或传输窗口内容。</string>
+    <string name="caption_service_description">在桌面应用窗口上绘制标题栏。Glass Nebula 需要它把标题栏放进每个窗口内部；它不会读取或传输窗口内容。</string>
 
     <string name="st_title">DeX 设置</string>
     <string name="st_search">搜索设置</string>
@@ -142,7 +142,7 @@
     <string name="st_icons_medium">中</string>
     <string name="st_icons_large">大</string>
     <string name="st_home_app">主屏幕应用</string>
-    <string name="st_home_app_yes">Open Android DeX</string>
+    <string name="st_home_app_yes">Glass Nebula</string>
     <string name="st_home_app_yes_sub">主页键和上滑手势会回到桌面。</string>
     <string name="st_home_app_no">手机自带的启动器</string>
     <string name="st_home_app_no_sub">主页键和上滑手势会离开桌面。点按可更改。</string>
@@ -253,7 +253,7 @@
     <string name="st_scope_cursor">鼠标与光标</string>
     <string name="st_scope_display">显示尺寸与语言</string>
     <string name="st_resources">开发资源</string>
-    <string name="st_res_repo">GitHub 上的 Open Android DeX</string>
+    <string name="st_res_repo">GitHub 上的 Glass Nebula</string>
     <string name="st_res_repo_sub">桌面应用、启动器与窗口守护进程</string>
     <string name="st_res_daemon">窗口守护进程源码</string>
     <string name="st_res_daemon_sub">标题栏背后的 shell-uid 服务</string>
@@ -291,7 +291,7 @@
     <string name="lx_pad_reverse">反向</string>
     <string name="lx_pad_foot">插在手机上的鼠标或键盘始终照常工作。</string>
     <string name="lx_pad_no_overlay">触控板需要“显示在其他应用上层”的权限。</string>
-    <string name="lx_pad_no_service">在无障碍中启用 Open Android DeX 之前，指针无法点击。</string>
+    <string name="lx_pad_no_service">在无障碍中启用 Glass Nebula 之前，指针无法点击。</string>
     <string name="lx_pad_failed">无法打开触控板。</string>
 
     <string name="tp_channel">触控板</string>
@@ -324,7 +324,7 @@
 
     <!-- Phone: who owns the Home button -->
     <string name="lx_home_title">让主页键回到这里？</string>
-    <string name="lx_home_body">主页键和上滑手势会回到手机自带的启动器，所以离开应用就等于离开桌面。把 Open Android DeX 设为主屏幕应用，两者就会回到这里。返回键本来就会。</string>
+    <string name="lx_home_body">主页键和上滑手势会回到手机自带的启动器，所以离开应用就等于离开桌面。把 Glass Nebula 设为主屏幕应用，两者就会回到这里。返回键本来就会。</string>
     <string name="lx_home_set">设为主屏幕</string>
     <string name="lx_home_not_now">暂不</string>
     <string name="lx_home_no_chooser">这台手机没有可以打开的主屏幕应用设置。</string>
@@ -547,7 +547,7 @@
     <string name="wb_new_code_done">已设置新访问码 —— 所有已连接的人都已退出</string>
     <string name="wb_allow_control">允许控制</string>
     <string name="wb_allow_control_sub">点击会变成触摸，输入会送到手机上获得焦点的输入框。关闭后只能观看。</string>
-    <string name="wb_control_needs_service">控制需要 Open Android DeX 的无障碍服务，但它已关闭。请在“设置 → 无障碍”中开启。</string>
+    <string name="wb_control_needs_service">控制需要 Glass Nebula 的无障碍服务，但它已关闭。请在“设置 → 无障碍”中开启。</string>
     <string name="wb_allow_files">允许文件</string>
     <string name="wb_allow_files_sub">浏览和下载手机上的文件，并把文件拖到网页上发送到这里。</string>
     <string name="wb_files_limited">没有“所有文件”权限时，网页只能把文件发送到“下载”文件夹，无法浏览存储。</string>
@@ -679,8 +679,8 @@
     <string name="rm_code_title">在电脑上输入此配对码</string>
     <string name="rm_code_preparing">正在准备配对码…</string>
     <string name="rm_code_expires">%1$s 后过期</string>
-    <string name="rm_code_how_app">在电脑上打开 Open Android DeX 应用，进入 Linux 标签页，输入上方显示的配对码。</string>
-    <string name="rm_code_how_cli">电脑上没有 Open Android DeX 应用？请改在电脑的终端中输入这条命令：dexremote pair %1$s</string>
+    <string name="rm_code_how_app">在电脑上打开 Glass Nebula 应用，进入 Linux 标签页，输入上方显示的配对码。</string>
+    <string name="rm_code_how_cli">电脑上没有 Glass Nebula 应用？请改在电脑的终端中输入这条命令：dexremote pair %1$s</string>
     <string name="rm_cancel">取消</string>
     <string name="rm_paired_ok">已添加 %1$s，它现在可以连接这部手机上的 Linux。</string>
     <string name="rm_paired_how">要连接，请在刚添加的电脑上打开终端并输入：</string>
@@ -731,9 +731,9 @@
     <string name="sc_copied">已复制到 %s 的剪贴板</string>
     <string name="sc_copied_hint">在那里粘贴即可。</string>
     <string name="sc_none_title">没有连接电脑</string>
-    <string name="sc_none_body">请在电脑上打开 Open Android DeX 并连接这部手机，然后再发送一次。</string>
+    <string name="sc_none_body">请在电脑上打开 Glass Nebula 并连接这部手机，然后再发送一次。</string>
     <string name="sc_silent_title">你的电脑没有响应</string>
-    <string name="sc_silent_body">请确认电脑上的 Open Android DeX 仍然打开，然后重试。</string>
+    <string name="sc_silent_body">请确认电脑上的 Glass Nebula 仍然打开，然后重试。</string>
     <string name="sc_off">%s 上的“发送到电脑”已关闭</string>
     <string name="sc_failed">未送达</string>
     <string name="sc_failed_lost">与 %s 的连接已断开。请重新发送。</string>
@@ -903,7 +903,7 @@
     <string name="ln_killed_why_pc">Android 可能关闭了它。当整部手机上的应用运行超过 32 个后台程序时，它会关闭其中一些，而仅 Linux 就占用了其中大部分。</string>
     <string name="ln_killed_switch">要避免这种情况，请在开发者选项中开启“停用子进程限制”。</string>
     <string name="ln_killed_switch_pc">要避免这种情况，请在手机的开发者选项中开启“停用子进程限制”。</string>
-    <string name="ln_killed_connect">要避免这种情况，请将这部手机连接到电脑上的 Open Android DeX，它会关闭该限制。</string>
+    <string name="ln_killed_connect">要避免这种情况，请将这部手机连接到电脑上的 Glass Nebula，它会关闭该限制。</string>
     <string name="ln_killed_off_now">这部手机现在已关闭该限制。</string>
     <string name="ln_dev_options">开发者选项</string>
     <!-- GPT review 2 (2026-11-19). ln_remove_*: an uninstall that stopped with files it could not delete (LinuxService.uninstall keeps the removing marker; the Linux window, the home screen and a notification say so, with Try again). %1$s is a size, as Settings writes it. hm_term_remove_failed follows "rm: " in the home screen's terminal. ln_step_reset_failed: a Reinstall that could not move the old container aside. ln_step_skip_body_app and ln_shared_grant_body_app: LinuxOnDroid's words where the desktop's point at things it does not have (the tile's right-click menu, a desktop that restarts); %1$s in the first is hm_inside_add. -->
@@ -927,7 +927,7 @@
     <string name="hm_limit_vendor">部分三星和其他品牌的手机上，这个开关名称不同。在 Android 12 和 13 上，有些手机把它放在 Feature flags 里，名为 settings_enable_monitor_phantom_procs，需要将其关闭。可在开发者选项中搜索“进程”或“phantom”。</string>
     <string name="hm_limit_keep_on">请保持开发者选项开启：关闭它会重新开启这项限制。</string>
     <string name="hm_limit_no_switch">你的手机没有这个开关？</string>
-    <string name="hm_limit_computer">把手机连接到电脑上的 Open Android DeX，它会替你关闭这项限制。也可以用 adb 运行下面的命令，在电脑上运行，或通过无线调试在手机上运行：</string>
+    <string name="hm_limit_computer">把手机连接到电脑上的 Glass Nebula，它会替你关闭这项限制。也可以用 adb 运行下面的命令，在电脑上运行，或通过无线调试在手机上运行：</string>
     <string name="hm_limit_commands_note">第一条防止 Android 在重启后撤销第二条。第三条从 Android 12L 起彻底关闭这项限制。</string>
     <string name="hm_limit_open_dev">打开开发者选项</string>
     <string name="hm_limit_open_about">打开关于手机</string>
@@ -1197,8 +1197,8 @@
     <string name="em_chg_wifi_back">手机又连上 Wi-Fi 了</string>
     <string name="em_chg_lan_new">手机的另一个地址是新的</string>
     <string name="em_chg_up">浏览器又能连到手机了</string>
-    <string name="em_chg_remote_on">远程访问已开启：在 Open Android DeX 中添加的电脑可以连到手机</string>
-    <string name="em_chg_remote_off">远程访问已关闭：使用 Open Android DeX 的电脑连不到手机</string>
+    <string name="em_chg_remote_on">远程访问已开启：在 Glass Nebula 中添加的电脑可以连到手机</string>
+    <string name="em_chg_remote_off">远程访问已关闭：使用 Glass Nebula 的电脑连不到手机</string>
     <string name="em_route_down">LinuxOnDroid 没有在手机上运行，所以浏览器都连不到手机。需要有人在手机上打开 LinuxOnDroid</string>
     <string name="em_route_port">手机上的另一个应用占用了端口 %1$d，所以浏览器都连不到手机。重启手机通常能释放端口</string>
     <string name="em_route_failed">手机现在无法让浏览器进来</string>
@@ -1213,8 +1213,8 @@
     <string name="em_also_at">%1$s 地址</string>
     <string name="em_sign_in">不用代码登录</string>
     <string name="em_sign_in_life">只能用一次，24 小时内有效</string>
-    <string name="em_sec_computers">使用 Open Android DeX 的电脑</string>
-    <string name="em_computers_on">在 Open Android DeX 中添加的电脑，无论手机在哪里都能连到这部手机，什么都不用输入</string>
+    <string name="em_sec_computers">使用 Glass Nebula 的电脑</string>
+    <string name="em_computers_on">在 Glass Nebula 中添加的电脑，无论手机在哪里都能连到这部手机，什么都不用输入</string>
     <string name="em_computers_down">添加过的电脑现在连不到手机，因为 LinuxOnDroid 没有在手机上运行</string>
     <string name="em_sec_how">怎样登录</string>
     <string name="em_how_link">在电脑上打开这封邮件里的一个登录链接，然后按 Sign in。每个链接只能用一次，24 小时内有效，下一封邮件里的链接会替换这封邮件里的链接。</string>

@@ -7,6 +7,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error as logError, info as logInfo, warn as logWarn } from "@tauri-apps/plugin-log";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { AppsPanel, Centered, opensAppsOnConnect } from "./features/apps/AppsPanel";
+import { ThemeSettings, useAppearance } from "./features/appearance/ThemeSettings";
 import { ClosePrompt } from "./features/close/ClosePrompt";
 import { DesktopPage, type Method } from "./features/desktop/DesktopPage";
 import { PhoneSwitcher } from "./features/desktop/PhoneSwitcher";
@@ -28,7 +29,7 @@ import { RemotePanel } from "./features/remote/RemotePanel";
 import { WirelessPanel } from "./features/wireless/WirelessPanel";
 import { ContextMenu, type ContextAction } from "./ui/ContextMenu";
 import { Icon } from "./ui/Icon";
-import { Menu, MenuItem, Toast, useToast } from "./ui/kit";
+import { Dialog, Menu, MenuItem, Toast, useToast } from "./ui/kit";
 import { TitleBar, type Tab } from "./ui/TitleBar";
 import type {
   DeviceInfo,
@@ -112,7 +113,7 @@ function desktopDevice(
 function desktopOptions(d: DeviceInfo): MirrorOptions {
   return {
     serial: d.serial,
-    windowTitle: `${deviceName(d)} — Open Android DeX`,
+    windowTitle: `${deviceName(d)} — Glass Nebula`,
     newDisplay: DESKTOP_RES,
     vdNoDecorations: true, // our launcher is the only desktop surface
     maxSize: 0,
@@ -164,6 +165,10 @@ export default function App() {
   /** The launcher's install is held up by a question on the phone (Play Protect). */
   const [askedOnPhone, setAskedOnPhone] = useState(false);
   const { toast, say, dismiss } = useToast();
+  // The design system's settings surface: applies the saved theme at boot,
+  // whether or not its panel below is ever opened.
+  const appearance = useAppearance();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("desktop");
   // What the phone sent (Send to computer), said here where this computer showed no notification of it.
   useEffect(() => {
@@ -435,7 +440,7 @@ export default function App() {
     const un = listen<{ serial: string }>("launch:phone-asks", () => {
       logWarn("launch: the phone is asking about installing the launcher — waiting for an answer there");
       setAskedOnPhone(true);
-      setNotice("Check your phone: it's asking about installing Open Android DeX. Answer it there, and the desktop carries on.");
+      setNotice("Check your phone: it's asking about installing Glass Nebula. Answer it there, and the desktop carries on.");
     });
     return () => {
       un.then((f) => f());
@@ -453,7 +458,7 @@ export default function App() {
       logError(`launch: nothing happened for ${wait / 1000}s — giving up`);
       failLaunch(
         askedOnPhone
-          ? "Your phone is still waiting for an answer about installing Open Android DeX.\n" +
+          ? "Your phone is still waiting for an answer about installing Glass Nebula.\n" +
               "Answer it on the phone, then open the desktop again."
           : "The desktop took too long to start.\n" +
               "Unplug the phone, plug it back in and try again. If it keeps happening, the log " +
@@ -937,6 +942,9 @@ export default function App() {
             <MenuItem icon="activity" disabled={diagBusy} onSelect={pick(collectDiagnostics)}>
               {diagBusy ? "Creating report…" : "Create a diagnostics report"}
             </MenuItem>
+            <MenuItem icon="sparkle" onSelect={pick(() => setAppearanceOpen(true))}>
+              Appearance…
+            </MenuItem>
             <div className="menu-sep" />
             <p className="menu-label">If the desktop is stuck</p>
             <MenuItem icon="home" onSelect={pick(backToLauncher)}>
@@ -957,7 +965,7 @@ export default function App() {
             {version && (
               <p className="flex items-center gap-2 px-2.5 pb-1 pt-1.5 text-[11px] text-[var(--ink-3)]">
                 <img src="/logo.svg" alt="" width={14} height={14} draggable={false} />
-                Open Android DeX {version}
+                Glass Nebula {version}
               </p>
             )}
           </>
@@ -1045,6 +1053,27 @@ export default function App() {
       </main>
       <ContextMenu actions={contextActions} />
       <Toast toast={toast} onDismiss={dismiss} />
+      <Dialog
+        open={appearanceOpen}
+        title="Appearance"
+        onDismiss={() => setAppearanceOpen(false)}
+        actions={
+          <>
+            <button type="button" className="btn" onClick={appearance.reset}>
+              Reset
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => setAppearanceOpen(false)}>
+              Done
+            </button>
+          </>
+        }
+      >
+        <ThemeSettings
+          appearance={appearance.appearance}
+          onChange={appearance.update}
+          blurSupported={appearance.blurSupported}
+        />
+      </Dialog>
       {dropping && (
         <div
           className="pointer-events-none fixed inset-2 z-50 flex items-center justify-center rounded-[var(--item-radius)] border-2 border-dashed border-[var(--accent)]"

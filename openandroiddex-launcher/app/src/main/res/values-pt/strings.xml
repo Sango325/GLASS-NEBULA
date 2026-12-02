@@ -26,7 +26,7 @@
         <item quantity="one">%d aplicação</item>
         <item quantity="other">%d aplicações</item>
     </plurals>
-    <string name="caption_service_description">Desenha a barra de título nas janelas do desktop. O Open Android DeX precisa disto para colocar uma legenda dentro de cada janela; ele não lê nem transmite o conteúdo das janelas.</string>
+    <string name="caption_service_description">Desenha a barra de título nas janelas do desktop. O Glass Nebula precisa disto para colocar uma legenda dentro de cada janela; ele não lê nem transmite o conteúdo das janelas.</string>
 
     <string name="st_title">Configurações DeX</string>
     <string name="st_search">Buscar configurações</string>
@@ -142,7 +142,7 @@
     <string name="st_icons_medium">Médio</string>
     <string name="st_icons_large">Grande</string>
     <string name="st_home_app">App de início</string>
-    <string name="st_home_app_yes">Open Android DeX</string>
+    <string name="st_home_app_yes">Glass Nebula</string>
     <string name="st_home_app_yes_sub">O Início e o gesto de deslizar para cima voltam para a área de trabalho.</string>
     <string name="st_home_app_no">O launcher do telefone</string>
     <string name="st_home_app_no_sub">O Início e o gesto de deslizar para cima saem da área de trabalho. Toque para mudar.</string>
@@ -253,7 +253,7 @@
     <string name="st_scope_cursor">Rato e cursor</string>
     <string name="st_scope_display">Tamanho da tela e idioma</string>
     <string name="st_resources">Recursos de desenvolvimento</string>
-    <string name="st_res_repo">Open Android DeX no GitHub</string>
+    <string name="st_res_repo">Glass Nebula no GitHub</string>
     <string name="st_res_repo_sub">App de desktop, launcher e daemon de janelas</string>
     <string name="st_res_daemon">Código do daemon de janelas</string>
     <string name="st_res_daemon_sub">O serviço shell-uid por trás das barras de título</string>
@@ -291,7 +291,7 @@
     <string name="lx_pad_reverse">Invertida</string>
     <string name="lx_pad_foot">Um mouse ou teclado ligado ao telefone continua funcionando normalmente.</string>
     <string name="lx_pad_no_overlay">O touchpad precisa de permissão para aparecer sobre outros apps.</string>
-    <string name="lx_pad_no_service">O ponteiro não consegue clicar até que o Open Android DeX seja ativado na Acessibilidade.</string>
+    <string name="lx_pad_no_service">O ponteiro não consegue clicar até que o Glass Nebula seja ativado na Acessibilidade.</string>
     <string name="lx_pad_failed">Não foi possível abrir o touchpad.</string>
 
     <string name="tp_channel">Touchpad</string>
@@ -324,7 +324,7 @@
 
     <!-- Phone: who owns the Home button -->
     <string name="lx_home_title">Trazer o Início de volta para cá?</string>
-    <string name="lx_home_body">O Início e o gesto de deslizar para cima vão para o launcher do telefone, então sair de um app sai da área de trabalho. Torne o Open Android DeX o app de início e os dois voltam para cá. O Voltar já faz isso.</string>
+    <string name="lx_home_body">O Início e o gesto de deslizar para cima vão para o launcher do telefone, então sair de um app sai da área de trabalho. Torne o Glass Nebula o app de início e os dois voltam para cá. O Voltar já faz isso.</string>
     <string name="lx_home_set">Definir como início</string>
     <string name="lx_home_not_now">Agora não</string>
     <string name="lx_home_no_chooser">Este telefone não tem uma tela de app de início para abrir.</string>
@@ -552,7 +552,7 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="wb_new_code_done">Novo código definido — todas as sessões foram terminadas</string>
     <string name="wb_allow_control">Permitir controlo</string>
     <string name="wb_allow_control_sub">Os cliques tornam-se toques e o que escrever vai para o campo com foco. Desligado, fica apenas a vista.</string>
-    <string name="wb_control_needs_service">O controlo precisa do serviço de acessibilidade do Open Android DeX, que está desligado. Ative-o em Definições → Acessibilidade.</string>
+    <string name="wb_control_needs_service">O controlo precisa do serviço de acessibilidade do Glass Nebula, que está desligado. Ative-o em Definições → Acessibilidade.</string>
     <string name="wb_allow_files">Permitir ficheiros</string>
     <string name="wb_allow_files_sub">Explore e transfira do telemóvel, e largue ficheiros na página para os enviar para aqui.</string>
     <string name="wb_files_limited">Sem acesso a todos os ficheiros, a página só consegue enviar ficheiros para Transferências, não explorar o armazenamento.</string>
@@ -684,8 +684,8 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="rm_code_title">Escreva este código no computador</string>
     <string name="rm_code_preparing">A preparar um código…</string>
     <string name="rm_code_expires">Expira em %1$s</string>
-    <string name="rm_code_how_app">No computador, abra a app Open Android DeX, vá ao separador Linux e escreva o código mostrado acima.</string>
-    <string name="rm_code_how_cli">Não tem a app Open Android DeX no seu computador? Escreva este comando num terminal do seu computador: dexremote pair %1$s</string>
+    <string name="rm_code_how_app">No computador, abra a app Glass Nebula, vá ao separador Linux e escreva o código mostrado acima.</string>
+    <string name="rm_code_how_cli">Não tem a app Glass Nebula no seu computador? Escreva este comando num terminal do seu computador: dexremote pair %1$s</string>
     <string name="rm_cancel">Cancelar</string>
     <string name="rm_paired_ok">%1$s foi adicionado e já se pode ligar ao Linux deste telemóvel.</string>
     <string name="rm_paired_how">Para se ligar, abra um terminal no computador que acabou de adicionar e escreva:</string>
@@ -736,9 +736,9 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="sc_copied">Copiado para a área de transferência de %s</string>
     <string name="sc_copied_hint">Pode colá-lo lá.</string>
     <string name="sc_none_title">Nenhum computador ligado</string>
-    <string name="sc_none_body">Abra o Open Android DeX no seu computador e ligue este telemóvel. Depois envie novamente.</string>
+    <string name="sc_none_body">Abra o Glass Nebula no seu computador e ligue este telemóvel. Depois envie novamente.</string>
     <string name="sc_silent_title">O seu computador não respondeu</string>
-    <string name="sc_silent_body">Verifique se o Open Android DeX continua aberto no computador e tente novamente.</string>
+    <string name="sc_silent_body">Verifique se o Glass Nebula continua aberto no computador e tente novamente.</string>
     <string name="sc_off">«Enviar para o computador» está desativado em %s</string>
     <string name="sc_failed">Não chegou</string>
     <string name="sc_failed_lost">A ligação a %s perdeu-se. Envie novamente.</string>
@@ -903,7 +903,7 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="ln_killed_why_pc">O Android provavelmente fechou-o. Fecha alguns programas em segundo plano quando as aplicações executam mais de 32 em todo o telemóvel, e o Linux sozinho usa a maioria deles.</string>
     <string name="ln_killed_switch">Para o evitar, ative «Desativar restrições de processos secundários» nas Opções de programador.</string>
     <string name="ln_killed_switch_pc">Para o evitar, ative «Desativar restrições de processos secundários» nas Opções de programador do telemóvel.</string>
-    <string name="ln_killed_connect">Para o evitar, ligue este telemóvel ao Open Android DeX num computador. Ele desativa esse limite.</string>
+    <string name="ln_killed_connect">Para o evitar, ligue este telemóvel ao Glass Nebula num computador. Ele desativa esse limite.</string>
     <string name="ln_killed_off_now">Esse limite está agora desativado neste telemóvel.</string>
     <string name="ln_dev_options">Opções de programador</string>
     <!-- GPT review 2 (2026-11-19). ln_remove_*: an uninstall that stopped with files it could not delete (LinuxService.uninstall keeps the removing marker; the Linux window, the home screen and a notification say so, with Try again). %1$s is a size, as Settings writes it. hm_term_remove_failed follows "rm: " in the home screen's terminal. ln_step_reset_failed: a Reinstall that could not move the old container aside. ln_step_skip_body_app and ln_shared_grant_body_app: LinuxOnDroid's words where the desktop's point at things it does not have (the tile's right-click menu, a desktop that restarts); %1$s in the first is hm_inside_add. -->
@@ -927,7 +927,7 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="hm_limit_vendor">Em alguns telemóveis Samsung e de outras marcas tem outro nome. No Android 12 e 13, alguns têm-no em Feature flags como settings_enable_monitor_phantom_procs, que deve desativar. Procure «processos» ou «phantom» nas Opções de programador.</string>
     <string name="hm_limit_keep_on">Deixe as Opções de programador ativadas: desativá-las volta a ativar o limite.</string>
     <string name="hm_limit_no_switch">O seu telemóvel não tem essa opção?</string>
-    <string name="hm_limit_computer">Ligue o telemóvel ao Open Android DeX num computador e ele desativa o limite por si. Ou execute estes comandos com adb, num computador ou no telemóvel com a depuração sem fios:</string>
+    <string name="hm_limit_computer">Ligue o telemóvel ao Glass Nebula num computador e ele desativa o limite por si. Ou execute estes comandos com adb, num computador ou no telemóvel com a depuração sem fios:</string>
     <string name="hm_limit_commands_note">O primeiro impede o Android de desfazer o segundo ao reiniciar. O terceiro desativa o limite por completo, a partir do Android 12L.</string>
     <string name="hm_limit_open_dev">Abrir Opções de programador</string>
     <string name="hm_limit_open_about">Abrir Acerca do telemóvel</string>
@@ -1198,8 +1198,8 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="em_chg_wifi_back">O telemóvel voltou a estar numa rede Wi-Fi</string>
     <string name="em_chg_lan_new">Outro dos endereços do telemóvel é novo</string>
     <string name="em_chg_up">Os navegadores voltam a chegar ao telemóvel</string>
-    <string name="em_chg_remote_on">O acesso remoto está ativado: os computadores que adicionou no Open Android DeX chegam ao telemóvel</string>
-    <string name="em_chg_remote_off">O acesso remoto está desativado: os computadores com o Open Android DeX não chegam ao telemóvel</string>
+    <string name="em_chg_remote_on">O acesso remoto está ativado: os computadores que adicionou no Glass Nebula chegam ao telemóvel</string>
+    <string name="em_chg_remote_off">O acesso remoto está desativado: os computadores com o Glass Nebula não chegam ao telemóvel</string>
     <string name="em_route_down">O LinuxOnDroid não está a funcionar no telemóvel, por isso nenhum navegador chega ao telemóvel. Alguém junto ao telemóvel tem de abrir o LinuxOnDroid</string>
     <string name="em_route_port">Outra app do telemóvel usa a porta %1$d, por isso nenhum navegador chega ao telemóvel. Reiniciar o telemóvel costuma libertar a porta</string>
     <string name="em_route_failed">O telemóvel não consegue deixar entrar navegadores neste momento</string>
@@ -1214,8 +1214,8 @@ Se desativar isto mais tarde, o Android força o encerramento do Linux e o ambie
     <string name="em_also_at">Endereço por %1$s</string>
     <string name="em_sign_in">Iniciar sessão sem código</string>
     <string name="em_sign_in_life">Funciona uma vez, durante 24 horas</string>
-    <string name="em_sec_computers">Computadores com o Open Android DeX</string>
-    <string name="em_computers_on">Os computadores que adicionou no Open Android DeX chegam a este telemóvel esteja o telemóvel onde estiver, sem escrever nada</string>
+    <string name="em_sec_computers">Computadores com o Glass Nebula</string>
+    <string name="em_computers_on">Os computadores que adicionou no Glass Nebula chegam a este telemóvel esteja o telemóvel onde estiver, sem escrever nada</string>
     <string name="em_computers_down">Os computadores que adicionou não chegam ao telemóvel agora, porque o LinuxOnDroid não está a funcionar no telemóvel</string>
     <string name="em_sec_how">Como iniciar sessão</string>
     <string name="em_how_link">No computador, abra uma ligação de início de sessão deste email e depois carregue em Sign in. Cada ligação funciona uma vez, durante 24 horas, e as ligações do próximo email substituem as ligações deste email.</string>

@@ -24,6 +24,7 @@ import android.graphics.drawable.StateListDrawable;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -222,7 +223,9 @@ public class SettingsActivity extends Activity {
             DexPrefs.KEY_CURSOR_STYLE, DexPrefs.KEY_CURSOR_SIZE, DexPrefs.KEY_CURSOR_COLOR,
             DexPrefs.KEY_CURSOR_OUTLINE, DexPrefs.KEY_CURSOR_SHADOW,
             // suppresses glass and grain, so it repaints this window too
-            DexPrefs.KEY_PERF, "*");
+            DexPrefs.KEY_PERF,
+            // a profile rewrites the same dials, so it repaints this window
+            DexPrefs.KEY_PERF_PROFILE, "*");
 
     private final BroadcastReceiver settingsReceiver = new BroadcastReceiver() {
         @Override
@@ -389,7 +392,9 @@ public class SettingsActivity extends Activity {
                 R.string.st_display_size, R.string.st_display_size_keywords}));
         navs.add(new Nav(SEC_PERF, R.string.st_nav_perf, R.string.st_nav_perf_sub,
                 "⚡", 0xFFfacc15, new int[]{R.string.st_perf, R.string.st_perf_anim,
-                R.string.st_perf_effects, R.string.st_perf_stream}));
+                R.string.st_perf_effects, R.string.st_perf_stream,
+                R.string.st_perf_profile, R.string.st_game_overlay,
+                R.string.st_game_overlay_show}));
         navs.add(new Nav(SEC_LANGUAGE, R.string.st_nav_language, R.string.st_nav_language_sub,
                 "🌐", 0xFF2dd4bf, new int[]{R.string.st_language, R.string.st_font_style}));
         navs.add(new Nav(SEC_WALLPAPER, R.string.st_nav_wallpaper, R.string.st_nav_wallpaper_sub,
@@ -1070,6 +1075,8 @@ public class SettingsActivity extends Activity {
                         "☀"},
                 {DexPrefs.THEME_PAPER, s(R.string.st_theme_paper), s(R.string.st_theme_paper_sub),
                         "▤"},
+                {DexTheme.MODE_NEBULA, s(R.string.st_theme_nebula), s(R.string.st_theme_nebula_sub),
+                        "✦"},
         };
         for (String[] entry : themes) {
             choiceRow(themeCard, entry[3], entry[1], entry[2], entry[0].equals(theme.mode),
@@ -2791,6 +2798,30 @@ public class SettingsActivity extends Activity {
      * it is on, which is also why flipping it re-creates this window.
      */
     private void buildPerformanceSection(LinearLayout body) {
+        // Glass Nebula profiles first: they are the umbrella over the switch
+        // below, and a choice here rewrites that switch (and, for Gaming, the
+        // blur dial) the way a finger on it would.
+        LinearLayout profileCard = card(body);
+        cardHeader(profileCard, s(R.string.st_perf_profile));
+        String profile = PerfProfile.stored(this);
+        String[][] profiles = {
+                {"🌱", PerfProfile.ECO},
+                {"⚖", PerfProfile.BALANCED},
+                {"🚀", PerfProfile.PERFORMANCE},
+                {"🎮", PerfProfile.GAMING},
+        };
+        for (String[] entry : profiles) {
+            choiceRow(profileCard, entry[0], s(PerfProfile.nameRes(entry[1])),
+                    s(PerfProfile.subRes(entry[1])), entry[1].equals(profile), () -> {
+                        // choose, not store: re-picking the profile already
+                        // selected is still a request to put its dials back —
+                        // the user may have re-dialled any of them by hand in
+                        // between, and a no-op write would never broadcast.
+                        PerfProfile.choose(this, entry[1]);
+                    });
+        }
+        note(body, s(R.string.st_perf_profile_note));
+
         boolean on = DexPrefs.getBool(this, DexPrefs.KEY_PERF, DexPrefs.DEF_PERF);
 
         LinearLayout perfCard = card(body);
@@ -2815,9 +2846,45 @@ public class SettingsActivity extends Activity {
         }
 
         note(body, s(R.string.st_perf_note));
+
+        // Glass Nebula: the game overlay. A toggle and honest notes — the
+        // card shows N/A for every figure the device does not report, and it
+        // cannot be drawn at all without the platform's overlay grant.
+        groupHeader(body, s(R.string.st_game_overlay));
+        LinearLayout overlayCard = card(body);
+        toggleRow(overlayCard, s(R.string.st_game_overlay_show),
+                s(R.string.st_game_overlay_show_sub),
+                DexPrefs.getBool(this, DexPrefs.KEY_GAME_OVERLAY, DexPrefs.DEF_GAME_OVERLAY),
+                true, next -> DexPrefs.put(this, DexPrefs.KEY_GAME_OVERLAY,
+                        next.booleanValue()));
+        if (!Settings.canDrawOverlays(this)) {
+            note(overlayCard, s(R.string.st_game_overlay_permission));
+        }
+        // The game-layout editor, beside the overlay it belongs with. Through
+        // the live launcher when there is one — its launch path shapes a
+        // centred desktop window (GameProfileEditorActivity.open) — and, when
+        // no desktop is alive to shape it, as an ordinary freeform window on
+        // this display (desktopOptions, NEW-TASK ONLY per its own doc).
+        actionRow(overlayCard, "🎮", theme.accent, s(R.string.gn_layout_edit),
+                s(R.string.gn_layout_edit_sub), () -> {
+            LauncherActivity la = LauncherActivity.liveLauncher();
+            if (la != null && !la.isFinishing() && !la.isDestroyed()) {
+                GameProfileEditorActivity.open(la, "");
+                return;
+            }
+            Intent intent = new Intent(this, GameProfileEditorActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(intent, desktopOptions());
+            } catch (Exception e) {
+                Toast.makeText(this, s(R.string.gn_layout_edit), Toast.LENGTH_SHORT).show();
+            }
+        });
+        note(body, s(R.string.st_game_overlay_na));
         // The bitrate cap is a scrcpy argument like every other one in the
         // Stream section, so it only lands on a fresh session — the rest of
-        // the switch is already live.
+        // the switch is already live. Kept last: it is the footer of the
+        // Reduce-quality card above, not of the overlay.
         restartFooter(body);
     }
 

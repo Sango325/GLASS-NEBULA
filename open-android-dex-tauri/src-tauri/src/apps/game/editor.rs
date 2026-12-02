@@ -227,11 +227,25 @@ fn with_controls(s: &Session, controls: &Value, shape: Shape) -> Layout {
     l
 }
 
+/// The game's layout with the editor page's own meta — the panic combination
+/// and the reference snapshot of the preset it loaded or the file it
+/// imported — where it has one. Without any (controls edited alone), the
+/// game's file keeps its own.
+fn with_meta(l: &mut Layout, meta: Option<&Value>) {
+    let Some(m) = meta else { return };
+    l.panic = m.get("panic").and_then(layout::panic_from_value);
+    l.reference = m.get("reference").and_then(Value::as_object).and_then(|r| {
+        let (w, h) = (r.get("w")?.as_u64()?, r.get("h")?.as_u64()?);
+        Some((u32::try_from(w).ok()?, u32::try_from(h).ok()?))
+    });
+}
+
 /// Done: stored under the shape the editor loaded, the controls on, the game in front, the editor closed.
 #[tauri::command]
-pub async fn game_save(window: WebviewWindow, controls: Value, shape: String) -> Result<(), String> {
+pub async fn game_save(window: WebviewWindow, controls: Value, shape: String, meta: Option<Value>) -> Result<(), String> {
     let s = session_of(&window)?;
-    let l = with_controls(&s, &controls, shape_named(&shape)?);
+    let mut l = with_controls(&s, &controls, shape_named(&shape)?);
+    with_meta(&mut l, meta.as_ref());
     s.apply(l)?;
     let _ = window.close();
     Ok(())
@@ -270,8 +284,14 @@ pub async fn game_import(window: WebviewWindow, text: String, shape: String) -> 
     let l = Layout::parse(&text).map_err(|r| r.sentence().to_string())?;
     let controls = imported(&l, shape)?;
     log::info!("game: {}: controls imported for a {} picture", s.pkg, shape.name());
-    // The names are shown in a dialog: a file's may be anything.
-    Ok(json!({ "app": { "pkg": shown(&l.pkg, 255), "name": shown(&l.name, 60) }, "controls": layout::controls_to_value(&controls) }))
+    // The names are shown in a dialog: a file's may be anything. The meta —
+    // the file's panic combination and reference snapshot — goes with them,
+    // and Done keeps it in the game's file.
+    let meta = json!({
+        "panic": l.panic.as_ref().map(layout::panic_to_value),
+        "reference": l.reference.map(|(w, h)| json!({ "w": w, "h": h })),
+    });
+    Ok(json!({ "app": { "pkg": shown(&l.pkg, 255), "name": shown(&l.name, 60) }, "controls": layout::controls_to_value(&controls), "meta": meta }))
 }
 
 /// A file's controls for `shape`, the editor's — or the sentence why there are none.
@@ -358,6 +378,28 @@ mod tests {
         let wide_only = Layout { wide: both.wide.clone(), ..Layout::default() };
         assert_eq!(imported(&wide_only, Shape::Tall).unwrap_err(), "That file has controls for a wide window only.");
         assert_eq!(imported(&Layout::default(), Shape::Wide).unwrap_err(), "That file isn't a set of game controls.");
+    }
+
+    #[test]
+    fn done_keeps_the_meta_the_editor_page_sent() {
+        use super::super::engine::Input;
+        let mut l = Layout { pkg: "a.b".into(), name: "A".into(), ..Layout::default() };
+        with_meta(&mut l, None);
+        assert!(l.panic.is_none() && l.reference.is_none(), "without meta, the game's file keeps its own");
+        let meta = json!({
+            "panic": { "keys": ["ControlRight", "Digit5", "Escape", "MouseLeft"], "releaseHeld": false },
+            "reference": { "w": 1600, "h": 900 },
+        });
+        with_meta(&mut l, Some(&meta));
+        let panic = l.panic.expect("the combination");
+        // Only keys a control may have: Escape is kept back, a mouse button is never held.
+        assert_eq!(panic.keys, [Input::named("ControlRight").unwrap(), Input::named("Digit5").unwrap()]);
+        assert!(!panic.release_held);
+        assert_eq!(l.reference, Some((1600, 900)));
+        // Nothing usable, nothing kept.
+        let mut l = Layout::default();
+        with_meta(&mut l, Some(&json!({ "panic": { "keys": ["Escape"] }, "reference": { "w": "x", "h": 1 } })));
+        assert!(l.panic.is_none() && l.reference.is_none());
     }
 
     #[test]

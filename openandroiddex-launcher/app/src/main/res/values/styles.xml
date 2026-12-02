@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Base.Theme.OpenAndroidDeX" parent="android:Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <!-- Graphite, not black: the sheet behind the desktop's first frame is
+             the same ground DexTheme's Glass Nebula palette paints, so nothing
+             flashes a different colour before the wallpaper lands. -->
+        <item name="android:windowBackground">@color/dex_chrome</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>

@@ -885,7 +885,7 @@ jobs:
           # .app with its symlinks, resource forks and code signature intact.
           # (The .dmg needs no such care — it is an opaque filesystem image.)
           ditto -c -k --keepParent --sequesterRsrc \
-            "$B/macos/Open Android DeX.app" \
+            "$B/macos/Glass Nebula.app" \
             "dist/Open.Android.DeX_${V}_macos_${{ matrix.label }}.app.zip"
           ls -l dist
 
@@ -1225,7 +1225,7 @@ jobs:
           # changelog after the body, which puts the macOS first-launch
           # instructions where someone will actually read them.
           gh release create "v$VERSION" \
-            --title "Open Android DeX v$VERSION" \
+            --title "Glass Nebula v$VERSION" \
             --notes-file "$NOTES" \
             --generate-notes \
             dist/*

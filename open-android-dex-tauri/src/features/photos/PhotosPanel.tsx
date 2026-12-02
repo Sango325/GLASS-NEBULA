@@ -231,7 +231,7 @@ export function PhotosPanel({ device, say }: { device?: DeviceInfo; say: Say }) 
         ) : state === "failed" ? (
           <Centered icon="alert" title="Couldn't load photos" action={{ label: "Try again", onClick: () => invoke("photos_watch", { serial, on: true, again: true }).then(list) }}>
             {send?.refused
-              ? "Open Android DeX didn't start on your phone. Unplug your phone, plug it back in, and try again."
+              ? "Glass Nebula didn't start on your phone. Unplug your phone, plug it back in, and try again."
               : view?.message || ""}
           </Centered>
         ) : items.length === 0 ? (

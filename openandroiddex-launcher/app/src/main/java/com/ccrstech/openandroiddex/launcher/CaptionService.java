@@ -728,7 +728,11 @@ public final class CaptionService extends AccessibilityService {
                 && !LinuxRemoteActivity.class.getName().equals(t.activity)
                 && !LinuxSettingsActivity.class.getName().equals(t.activity)
                 && !LinuxWindowActivity.class.getName().equals(t.activity)
-                && !WebActivity.class.getName().equals(t.activity);
+                && !WebActivity.class.getName().equals(t.activity)
+                // The game-layout editor: a freeform desktop window like the
+                // ones above, opened from the Settings window's "Edit game
+                // controls" row. Unlisted it would wear no bar — no Back, no ✕.
+                && !GameProfileEditorActivity.class.getName().equals(t.activity);
     }
 
     /** @return true if any caption geometry changed, i.e. windows are on the move. */

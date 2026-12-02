@@ -7,7 +7,7 @@
 //! Mac's virtual key code (Carbon's kVK_*), a Windows set-1 scan code with its
 //! extended bit — and this table turns either into the name.
 //!
-//! The keys Open Android DeX keeps for itself are named too (the windows need
+//! The keys Glass Nebula keeps for itself are named too (the windows need
 //! to know them), and refused as a control's key: Esc gives the mouse back,
 //! the key under Esc takes it, F8 turns the controls on and off, F11 is full
 //! screen, and ⌘ / the Windows key belong to the computer.
@@ -133,7 +133,7 @@ const KEYS: &[(&str, Option<u16>, Option<u16>)] = &[
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 const MAC_ISO_SECTION: u16 = 0x0A;
 
-/// The keys a control may not have: Open Android DeX's own.
+/// The keys a control may not have: Glass Nebula's own.
 pub const KEPT: &[&str] = &["Escape", "F8", "F11", "Backquote", "MetaLeft", "MetaRight"];
 
 pub const ESCAPE: Key = Key("Escape");

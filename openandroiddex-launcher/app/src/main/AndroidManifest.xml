@@ -268,6 +268,28 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode" />
 
+        <!-- The game-layout editor (GameProfileEditorActivity, opened from the
+             Settings window's "Edit game controls" row): key, stick, camera
+             and button layouts over a wide/tall preview, import/export of the
+             common glass-nebula.game-controls profile and the emergency-off
+             (panic) combination. Same task rules as Settings above, for the
+             same reasons: singleTask so re-opening it refocuses the open
+             window instead of stacking duplicates, and its own taskAffinity
+             so it never joins — and never drags — the launcher's task.
+
+             It is ALSO listed in CaptionService.isDesktopTask and calls
+             OwnWindows.opened(this): without both it would open with no bar,
+             so no Back and no ✕, and appear on neither the taskbar nor the
+             Task Manager (DesktopWindowsTest enforces exactly that). -->
+        <activity
+            android:name=".GameProfileEditorActivity"
+            android:exported="false"
+            android:label="@string/gn_layout_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.ccrstech.openandroiddex.launcher.gameprofile"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode" />
+
         <!-- In-desktop Linux window (noVNC WebView over the proot container).
              Same task rules as Settings, for the same reasons: singleTask so
              the tile refocuses the open session instead of stacking a second

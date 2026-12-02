@@ -27,10 +27,27 @@ export interface At {
   dy: number;
 }
 
-export type Stick = { type: "stick"; at: At; size: number; up: string | null; left: string | null; down: string | null; right: string | null };
-export type Button = { type: "button"; at: At; key: string | null; press: "hold" | "tap" };
-export type Look = { type: "look"; at: At; w: number; h: number; by: "hold" | "always"; key: string | null; speed: number };
+export type Stick = { type: "stick"; at: At; size: number; deadzone?: number; up: string | null; left: string | null; down: string | null; right: string | null };
+export type Button = { type: "button"; at: At; key: string | null; press: "hold" | "tap"; holdMs?: number; chord?: string[] };
+export type Look = { type: "look"; at: At; w: number; h: number; by: "hold" | "always"; key: string | null; speed: number; deadzone?: number };
 export type Control = Stick | Button | Look;
+
+/**
+ * The one profile Glass Nebula shares with the phone's side
+ * (apps/game/layout.rs, GLASS_FORMAT): the fields above, named as the file
+ * names them — a stick's keys under `keys`, a look area's or a stick's
+ * `deadzone`, a button's `holdMs` and `chord` — and the game-wide `panic`
+ * combination. Export writes it; Import reads it and this older file's shape
+ * both.
+ */
+export interface GlassProfile {
+  format: string;
+  v: number;
+  basedOn?: string;
+  meta?: { name?: string; game?: string; screen?: { bind?: string; reference?: { w?: number; h?: number } } };
+  panic?: { keys?: string[]; releaseHeld?: boolean };
+  shapes?: Record<string, { controls?: unknown[]; stick?: unknown[]; look?: unknown[]; button?: unknown[] }>;
+}
 
 /** What game_editor_load answers. */
 export interface Loaded {
@@ -48,10 +65,14 @@ export interface Loaded {
   underEsc?: boolean;
 }
 
-/** As layout.rs clamps them. */
-export const STICK_SIZE = { min: 0.06, max: 0.3 };
+/** As layout.rs clamps them (STICK_SIZE, LOOK_SIZE, SPEED, DEADZONE, HOLD_MS_MAX). */
+export const STICK_SIZE = { min: 0.04, max: 0.5 };
 export const LOOK_SIZE = { min: 0.05, max: 8 };
-export const SPEED = { min: 0.25, max: 4 };
+export const SPEED = { min: 0.1, max: 10 };
+export const DEADZONE = { min: 0, max: 0.9 };
+export const HOLD_MS = { min: 0, max: 60_000 };
+/** Keys pressed together with a button's own, at most (layout.rs, CHORD_MAX). */
+export const CHORD_MAX = 4;
 const MAX_OFFSET = 8;
 export const MAX_CONTROLS = 32;
 
@@ -90,7 +111,7 @@ export function nearest(x: number, y: number, w: number, h: number): At {
 
 // ── keys ──
 
-/** Open Android DeX's own: Esc, F8, F11, the key under Esc, ⌘ and the Windows key. */
+/** Glass Nebula's own: Esc, F8, F11, the key under Esc, ⌘ and the Windows key. */
 export const KEPT = new Set(["Escape", "F8", "F11", "Backquote", "MetaLeft", "MetaRight"]);
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -166,7 +187,7 @@ export function keyLabel(code: string | null, mac: boolean): string {
 }
 
 /**
- * Whether `code` is one of Open Android DeX's own keys, which no control may
+ * Whether `code` is one of Glass Nebula's own keys, which no control may
  * have. On a Mac the ISO key beside left Shift is too: macOS swaps it with the
  * key under Esc on some keyboards, so the window takes both as that key.
  */
@@ -179,11 +200,14 @@ export function kept(code: string, mac: boolean): boolean {
  * Each is a key the game would never feel: a Mac sends Caps Lock as a change
  * of state, not a press and a release; a left click with the mouse free is the
  * game's own finger where the pointer is; a notch of the wheel is let go as it
- * comes. (layout.rs unbinds the last two from a file too.)
+ * comes. (layout.rs unbinds the last two from a file too.) A chord key held
+ * for a while has the same two, and is never its button's own key.
  */
 export function refusal(c: Control, field: string, code: string, mac: boolean): string | null {
   if (mac && code === "CapsLock") return "Caps Lock can't be held down on a Mac. Pick another key.";
-  const held = c.type === "stick" || (c.type === "look" && field === "key");
+  const chord = c.type === "button" && field.startsWith("chord");
+  if (chord && c.key && code === c.key) return "That's already this button's key.";
+  const held = c.type === "stick" || (c.type === "look" && field === "key") || chord;
   if (held && code === "MouseLeft") return "Left click already taps the game. Pick another key or button.";
   if (held && code.startsWith("Wheel")) return "The wheel can't be held down. Pick a key or mouse button.";
   return null;
@@ -208,10 +232,29 @@ export function bindings(c: Control): { field: string; code: string }[] {
     add("left", c.left);
     add("down", c.down);
     add("right", c.right);
+  } else if (c.type === "button") {
+    add("key", c.key);
+    (c.chord ?? []).forEach((code, i) => add(`chord${i}`, code));
   } else {
     add("key", c.key);
   }
   return out;
+}
+
+/** `c` with `field` given `code` (null: taken away) — a chord slot grows, moves or closes. */
+function bindField(c: Control, field: string, code: string | null): Control {
+  const slot = /^chord(\d+)$/.exec(field);
+  if (c.type === "button" && slot) {
+    const i = Number(slot[1]);
+    const chord = [...(c.chord ?? [])];
+    if (code) {
+      chord.splice(i, i < chord.length ? 1 : 0, code);
+    } else {
+      chord.splice(i, 1);
+    }
+    return { ...c, chord };
+  }
+  return { ...c, [field]: code } as Control;
 }
 
 /** `controls` with `code` given to control `index`'s `field`, and taken from wherever else it was. */
@@ -220,10 +263,10 @@ export function bind(controls: Control[], index: number, field: string, code: st
     let n: Control = { ...c } as Control;
     if (code) {
       for (const b of bindings(c)) {
-        if (b.code === code && !(i === index && b.field === field)) n = { ...n, [b.field]: null } as Control;
+        if (b.code === code && !(i === index && b.field === field)) n = bindField(n, b.field, null);
       }
     }
-    if (i === index) n = { ...n, [field]: code } as Control;
+    if (i === index) n = bindField(n, field, code);
     return n;
   });
 }
@@ -269,3 +312,145 @@ export function fresh(type: Control["type"], controls: Control[], w: number, h: 
 }
 
 export const TITLES: Record<Control["type"], string> = { stick: "Stick", button: "Button", look: "Aim" };
+
+// ── a shared profile, read ──
+
+type Raw = Record<string, unknown>;
+
+const isRaw = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** A finite number clamped to `lo..=hi` (layout.rs, num), else none. */
+function clamped(v: unknown, lo: number, hi: number): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
+}
+
+/** A key name the table knows, or none — as layout.rs's `input` unbinds the rest. */
+function keyOf(r: Raw, k: string): string | null {
+  const v = r[k];
+  return typeof v === "string" && KNOWN.has(v) ? v : null;
+}
+
+/** A key held for a while (layout.rs, held_input): not the left button or a wheel notch. */
+function heldKeyOf(r: Raw, k: string): string | null {
+  const v = keyOf(r, k);
+  return v && !v.startsWith("Wheel") && v !== "MouseLeft" ? v : null;
+}
+
+function atOf(r: Raw): At | null {
+  const a = r.at;
+  if (!isRaw(a)) return null;
+  const from = a.from;
+  const dx = clamped(a.dx, -MAX_OFFSET, MAX_OFFSET);
+  const dy = clamped(a.dy, -MAX_OFFSET, MAX_OFFSET);
+  return typeof from === "string" && ANCHORS.includes(from as Anchor) && dx !== null && dy !== null ? { from: from as Anchor, dx, dy } : null;
+}
+
+function stickOf(r: Raw, a: At): Stick {
+  // The shared file keeps a stick's keys under "keys"; the older file has them at the top.
+  const keys = isRaw(r.keys) ? r.keys : r;
+  return {
+    type: "stick",
+    at: a,
+    size: clamped(r.size, STICK_SIZE.min, STICK_SIZE.max) ?? 0.14,
+    deadzone: clamped(r.deadzone, DEADZONE.min, DEADZONE.max) ?? 0,
+    up: heldKeyOf(keys, "up"),
+    left: heldKeyOf(keys, "left"),
+    down: heldKeyOf(keys, "down"),
+    right: heldKeyOf(keys, "right"),
+  };
+}
+
+function buttonOf(r: Raw, a: At): Button {
+  const key = keyOf(r, "key");
+  const chord = (Array.isArray(r.chord) ? (r.chord as unknown[]) : [])
+    .filter((k): k is string => typeof k === "string" && KNOWN.has(k) && !KEPT.has(k) && k !== key && k !== "MouseLeft" && !k.startsWith("Wheel"))
+    .slice(0, CHORD_MAX);
+  return {
+    type: "button",
+    at: a,
+    key,
+    press: r.press === "tap" ? "tap" : "hold",
+    holdMs: clamped(r.holdMs, HOLD_MS.min, HOLD_MS.max) ?? 0,
+    chord: [...new Set(chord)],
+  };
+}
+
+function lookOf(r: Raw, a: At): Look {
+  return {
+    type: "look",
+    at: a,
+    w: clamped(r.w, LOOK_SIZE.min, LOOK_SIZE.max) ?? 0.7,
+    h: clamped(r.h, LOOK_SIZE.min, LOOK_SIZE.max) ?? 0.8,
+    by: r.by === "always" ? "always" : "hold",
+    key: heldKeyOf(r, "key"),
+    speed: clamped(r.speed, SPEED.min, SPEED.max) ?? 1,
+    deadzone: clamped(r.deadzone, DEADZONE.min, DEADZONE.max) ?? 0,
+  };
+}
+
+/**
+ * A profile's own part beyond the controls — its panic combination and its
+ * reference snapshot, as the editor's Done keeps them in the game's file
+ * (editor.rs, with_meta). `panic` is passed through to the computer's side
+ * untouched, which reads it with the file's own rules.
+ */
+export interface ProfileMeta {
+  panic?: unknown;
+  reference?: { w: number; h: number } | null;
+}
+
+/** `text`'s meta, as Done keeps it; none, where the file has none. */
+export function profileMeta(text: string): ProfileMeta {
+  let v: GlassProfile;
+  try {
+    v = JSON.parse(text) as GlassProfile;
+  } catch {
+    return {};
+  }
+  const r = v?.meta?.screen?.reference;
+  return {
+    panic: v?.panic,
+    reference: r && typeof r.w === "number" && typeof r.h === "number" ? { w: r.w, h: r.h } : null,
+  };
+}
+
+/**
+ * A profile's text — the shared Glass Nebula file (a preset's, an imported
+ * one's) or this older file's shape — read as `shape`'s controls, with the
+ * file's own rules: an unknown control is skipped, a key that is not one is
+ * unbound, and numbers are clamped (layout.rs, from_value). Empty when the
+ * file is not one at all; Import asks the computer's side for the sentence.
+ */
+export function parseProfile(text: string, shape: "wide" | "tall"): Control[] {
+  let v: GlassProfile;
+  try {
+    v = JSON.parse(text) as GlassProfile;
+  } catch {
+    return [];
+  }
+  const s = v?.shapes?.[shape];
+  if (!s) return [];
+  const pairs: [Control["type"], Raw][] = [];
+  if (Array.isArray(s.controls)) {
+    for (const r of s.controls) {
+      if (!isRaw(r)) continue;
+      const t = r.type;
+      if (t === "stick" || t === "look" || t === "button") pairs.push([t, r]);
+    }
+  } else {
+    for (const kind of ["stick", "look", "button"] as const) {
+      for (const r of Array.isArray(s[kind]) ? (s[kind] as unknown[]) : []) {
+        if (isRaw(r)) pairs.push([kind, r]);
+      }
+    }
+  }
+  const out: Control[] = [];
+  for (const [kind, r] of pairs.slice(0, MAX_CONTROLS)) {
+    const a = atOf(r);
+    if (!a) continue;
+    if (kind === "stick") out.push(stickOf(r, a));
+    else if (kind === "button") out.push(buttonOf(r, a));
+    else out.push(lookOf(r, a));
+  }
+  return out;
+}

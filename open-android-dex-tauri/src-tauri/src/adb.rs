@@ -2274,7 +2274,7 @@ fn install_launcher_once(app: &tauri::AppHandle, serial: &str, apk: &str) -> Res
     if !removed {
         return Err(format!(
             "The phone has an incompatible copy of {LAUNCHER_PACKAGE} that could not be \
-             removed automatically. Uninstall \"Open Android DeX\" on the phone \
+             removed automatically. Uninstall \"Glass Nebula\" on the phone \
              (including from Secure Folder or any work profile) and reconnect.\n\n{err}"
         ));
     }
@@ -2286,7 +2286,7 @@ fn install_launcher_once(app: &tauri::AppHandle, serial: &str, apk: &str) -> Res
         if is_signature_conflict(&e) {
             format!(
                 "{LAUNCHER_PACKAGE} was removed but the install still conflicts — another \
-                 profile on the phone likely holds a copy. Uninstall \"Open Android DeX\" \
+                 profile on the phone likely holds a copy. Uninstall \"Glass Nebula\" \
                  everywhere (work profile, Secure Folder) and reconnect.\n\n{e}"
             )
         } else {
@@ -2348,8 +2348,8 @@ pub(crate) fn ensure_launcher_for_send(app: &tauri::AppHandle, serial: &str) -> 
         app,
         serial,
         "Send to computer",
-        "Close Linux on your phone first: updating Open Android DeX there would end it.",
-        "Open Android DeX couldn't be put on your phone",
+        "Close Linux on your phone first: updating Glass Nebula there would end it.",
+        "Glass Nebula couldn't be put on your phone",
     )
 }
 
@@ -2358,7 +2358,7 @@ pub(crate) fn ensure_launcher_for_send(app: &tauri::AppHandle, serial: &str) -> 
 fn ensure_launcher_with(app: &tauri::AppHandle, serial: &str, what: &str, linux: &str, failed: &str) -> Result<(), String> {
     let apk = bin_dir(app)?.join("openandroiddex-launcher.apk");
     if !apk.exists() {
-        return Err("This copy of Open Android DeX has no phone app to install.".into());
+        return Err("This copy of Glass Nebula has no phone app to install.".into());
     }
     let (this_build, linux_running) = installed_launcher(app, serial, &apk);
     if this_build {
@@ -2374,7 +2374,7 @@ fn ensure_launcher_with(app: &tauri::AppHandle, serial: &str, what: &str, linux:
     done.store(true, Ordering::SeqCst);
     installed.map_err(|e| {
         if asked.load(Ordering::SeqCst) {
-            "Your phone is asking about installing Open Android DeX. Answer it on the phone, then try again.".into()
+            "Your phone is asking about installing Glass Nebula. Answer it on the phone, then try again.".into()
         } else {
             log::warn!("{LAUNCHER_PACKAGE} did not install for {what}: {e}");
             not_installed(&e, failed)
@@ -2392,7 +2392,7 @@ fn not_installed(err: &str, failed: &str) -> String {
     } else if err.contains("INSUFFICIENT_STORAGE") || err.contains("not enough space") {
         "your phone is out of space"
     } else if is_signature_conflict(err) {
-        "uninstall Open Android DeX on your phone, then try again"
+        "uninstall Glass Nebula on your phone, then try again"
     } else {
         return if failed.ends_with("on your phone") { failed.to_string() } else { format!("{failed} on your phone") };
     };
@@ -2461,7 +2461,7 @@ fn watch_for_install_prompt(app: &tauri::AppHandle, serial: &str, done: Arc<Atom
     });
 }
 
-/// Install (or update) the bundled Open Android DeX launcher APK and start
+/// Install (or update) the bundled Glass Nebula launcher APK and start
 /// it on the given display.
 ///
 /// `resume`: the desktop is being set up again around a launcher that is
@@ -2513,7 +2513,7 @@ pub fn adb_start_launcher(
         installed.map_err(|e| {
             if asked.load(Ordering::SeqCst) {
                 format!(
-                    "Your phone is still waiting for an answer about installing Open Android DeX.\n\
+                    "Your phone is still waiting for an answer about installing Glass Nebula.\n\
                      Answer it on the phone, then open the desktop again.\n\n{e}"
                 )
             } else {
@@ -2655,7 +2655,7 @@ pub fn adb_start_launcher(
     // op themselves from the launcher's Linux menu, which a session-end reset
     // would silently undo. It is a persistent, user-visible feature, not
     // session state. `appops set ... default` by hand, or Settings > Apps >
-    // Open Android DeX > All files access, takes it away.
+    // Glass Nebula > All files access, takes it away.
     let _ = run_adb(
         &app,
         &[
@@ -3938,13 +3938,13 @@ unrelated_key=7
             not_installed(other, pad),
         ];
         // Send to computer's Set it up says it in its own words.
-        let send = "Open Android DeX couldn't be put on your phone";
+        let send = "Glass Nebula couldn't be put on your phone";
         assert_eq!(not_installed(other, send), send);
         assert_eq!(not_installed(full, send), format!("{send}: your phone is out of space"));
         assert_eq!(said[0], "The touchpad couldn't be set up: your phone is out of space");
         assert_eq!(said[1], said[0]);
         assert!(said[2].contains("doesn't allow installs from a computer"), "{}", said[2]);
-        assert!(said[3].contains("uninstall Open Android DeX"), "{}", said[3]);
+        assert!(said[3].contains("uninstall Glass Nebula"), "{}", said[3]);
         assert_eq!(said[4], "The touchpad couldn't be set up on your phone");
         for s in &said {
             assert!(!s.contains('\n') && !s.contains(".apk") && !s.contains("C:\\"), "{s}");

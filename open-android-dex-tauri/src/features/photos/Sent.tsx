@@ -88,7 +88,7 @@ export function Sent({
     invoke("send_setup", { serial })
       .then(() => {
         // Installed is all that is known here: the line below says when the share menu has it.
-        say("Open Android DeX is installed on your phone", "ok");
+        say("Glass Nebula is installed on your phone", "ok");
         onSetUp();
       })
       .catch((e) => say("Couldn't set up Send to computer", "bad", String(e)))
@@ -159,10 +159,10 @@ export function Sent({
             {missing ? (
               <>
                 <p className="text-[var(--ink-1)]">Send from your phone to {send?.thisComputer}</p>
-                <p className="mt-0.5">This installs Open Android DeX on your phone.</p>
+                <p className="mt-0.5">This installs Glass Nebula on your phone.</p>
               </>
             ) : (
-              <p className="text-[var(--ink-1)]">Update Open Android DeX on your phone to send to {send?.thisComputer}</p>
+              <p className="text-[var(--ink-1)]">Update Glass Nebula on your phone to send to {send?.thisComputer}</p>
             )}
           </div>
           <button type="button" className="btn btn-secondary btn-sm" disabled={settingUp} onClick={setUp}>
