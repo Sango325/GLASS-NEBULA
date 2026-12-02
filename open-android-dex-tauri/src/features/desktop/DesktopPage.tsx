@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { useT } from "../../lib/i18n";
+import { tt, useT } from "../../lib/i18n";
 import { NO_PERMISSIONS_HINT, THIS_COMPUTER, THIS_COMPUTER_CAP } from "../../lib/host";
 import type { DeviceInfo } from "../../lib/types";
 import { Icon, type IconName } from "../../ui/Icon";
