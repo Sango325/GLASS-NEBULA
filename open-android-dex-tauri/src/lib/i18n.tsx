@@ -69,6 +69,26 @@ const RU: Record<string, string> = {
   "Switching": "Переключаем",
   "to Wi‑Fi…": "на Wi‑Fi…",
   "The apps you open there stay open on the phone when you disconnect.": "Приложения, открытые там, остаются работать на телефоне после отключения.",
+  // Notifications bell
+  "Phone notifications": "Уведомления телефона",
+  "Show the message": "Показать сообщение",
+  "Ring when someone calls": "Звонить при входящем вызове",
+  "Play a sound": "Проигрывать звук",
+  "Clear on my phone too": "Убирать и на телефоне",
+  "Apps": "Приложения",
+  "Find an app": "Найти приложение",
+  "Apps that notify you": "Приложения, присылающие уведомления",
+  // Game editor
+  "Loading": "Загрузка",
+  "Drag a control onto the game's button, then click it to pick a key.": "Перетащите элемент на кнопку игры, затем нажмите его, чтобы назначить клавишу.",
+  "Hold Ctrl + 5 to turn them off and let go of everything.": "Удерживайте Ctrl + 5, чтобы выключить управление и отпустить всё зажатое.",
+  "Can't show the game here. Place the controls by eye, then test them in the game.": "Игру здесь показать нельзя. Расставьте элементы на глаз, затем проверьте их в игре.",
+  "No controls yet. Add one above.": "Элементов пока нет. Добавьте сверху.",
+  "Check the game's rules first": "Сначала проверьте правила игры",
+  "Some online games don't allow a keyboard and mouse. Your account could be banned.": "Некоторые онлайн-игры не допускают клавиатуру и мышь. Аккаунт могут заблокировать.",
+  "Use these controls here?": "Использовать эти элементы здесь?",
+  "Dismiss": "Скрыть",
+  "A starting point, not a promise: the game's buttons move between versions and devices, and an online game may not allow a keyboard and mouse. Your account could be banned.": "Отправная точка, а не гарантия: кнопки игры меняются между версиями и устройствами, и онлайн-игра может не допускать клавиатуру и мышь. Аккаунт могут заблокировать.",
   // Right-click menu
   "Actions here": "Действия здесь",
   // Phone switcher
