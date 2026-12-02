@@ -175,7 +175,7 @@ final class PcDrags {
                         PixelFormat.TRANSLUCENT);
                 lp.gravity = Gravity.TOP | Gravity.START;
                 lp.alpha = 0f;
-                lp.setTitle("Open Android DeX drop");
+                lp.setTitle("Glass Nebula drop");
                 Catcher c = new Catcher(window, displayId, wm, lp);
                 wm.addView(c, lp);
                 catchers.put(displayId, c);
@@ -263,7 +263,7 @@ final class PcDrags {
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.START;
-            lp.setTitle("Open Android DeX drop in");
+            lp.setTitle("Glass Nebula drop in");
             Source s = new Source(window, c, wm);
             wm.addView(s, lp);
             c.source = s;

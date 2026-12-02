@@ -65,7 +65,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class AppServer {
 
     /** What the displays are called, in dumpsys and to anything on the phone that asks. */
-    static final String DISPLAY_NAME = "Open Android DeX app";
+    static final String DISPLAY_NAME = "Glass Nebula app";
     /** The launcher's provider for its Linux apps (AppsProvider): the guest lives in its storage, not ours. */
     static final String LINUX_PROVIDER = WmDaemon.LAUNCHER + ".apps";
 

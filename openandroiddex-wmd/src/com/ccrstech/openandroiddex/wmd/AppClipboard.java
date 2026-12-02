@@ -48,7 +48,7 @@ final class AppClipboard {
     }
 
     /** The label a computer's text carries on the phone, where any app may read it. */
-    private static final String LABEL = "Open Android DeX";
+    private static final String LABEL = "Glass Nebula";
     /**
      * How long after this side sets the clipboard the same text is its own
      * arrival, not a copy. Only that long: the same text copied again later,

@@ -465,7 +465,7 @@ final class LinuxWm {
                 aNetAllowedActions, aNetMoveResizeWindow);
         x.changeProperty32(x.root, aNetCheck, X11.ATOM_WINDOW, self);
         x.changeProperty32(self, aNetCheck, X11.ATOM_WINDOW, self);
-        x.changePropertyString(self, aNetWmName, aUtf8, "Open Android DeX");
+        x.changePropertyString(self, aNetWmName, aUtf8, "Glass Nebula");
         x.changeProperty32(x.root, aNetNumberOfDesktops, X11.ATOM_CARDINAL, 1);
         x.changeProperty32(x.root, aNetCurrentDesktop, X11.ATOM_CARDINAL, 0);
         publishGeometry();

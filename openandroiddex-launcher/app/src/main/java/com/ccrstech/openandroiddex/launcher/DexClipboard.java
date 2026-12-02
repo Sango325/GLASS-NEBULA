@@ -60,7 +60,7 @@ final class DexClipboard {
         try {
             ClipboardManager cm = manager(ctx);
             if (cm == null) return false;
-            cm.setPrimaryClip(ClipData.newPlainText("Open Android DeX", text));
+            cm.setPrimaryClip(ClipData.newPlainText("Glass Nebula", text));
             remember(ctx, text);
             return true;
         } catch (Exception e) {
