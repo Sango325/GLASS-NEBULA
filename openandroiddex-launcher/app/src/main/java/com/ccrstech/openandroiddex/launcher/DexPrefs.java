@@ -615,7 +615,9 @@ final class DexPrefs {
     static String theme(Context ctx) {
         String stored = getString(ctx, KEY_THEME, "");
         if (!stored.isEmpty()) return stored;
-        return getBool(ctx, KEY_DARK, DEF_DARK) ? THEME_DARK : THEME_LIGHT;
+        // Glass Nebula opens in its own theme; the dark/light toggle below it
+        // still wins once the user has picked a theme of their own.
+        return getBool(ctx, KEY_DARK, false) ? THEME_DARK : DexTheme.MODE_NEBULA;
     }
 
     /**
