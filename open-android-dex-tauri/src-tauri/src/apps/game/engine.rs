@@ -407,7 +407,7 @@ impl Engine {
                                 *held = false;
                                 if *press == Press::Hold {
                                     if let Some(d) = *down_at {
-                                        *up_at = Some((*d + *hold).max(now));
+                                        *up_at = Some((*d + hold).max(now));
                                     }
                                 }
                             }
@@ -437,7 +437,7 @@ impl Engine {
                             *held = false;
                             if *press == Press::Hold {
                                 if let Some(d) = *down_at {
-                                    *up_at = Some((*d + *hold).max(now));
+                                    *up_at = Some((*d + hold).max(now));
                                 }
                             }
                         }

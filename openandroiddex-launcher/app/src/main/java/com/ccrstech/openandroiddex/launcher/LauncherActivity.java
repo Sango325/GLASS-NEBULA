@@ -6739,6 +6739,9 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
             } else if (WebActivity.class.getName().equals(activity)) {
                 label = getString(R.string.wb_label);
                 glyph = "🌐"; // the drawer's own tile for it
+            } else if (GameProfileEditorActivity.class.getName().equals(activity)) {
+                label = getString(R.string.gn_layout_title);
+                glyph = "🎮";
             } else {
                 continue;
             }
@@ -6769,6 +6772,8 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
                     openLinuxSettings();
                 } else if (WebActivity.class.getName().equals(target)) {
                     launchWeb();
+                } else if (GameProfileEditorActivity.class.getName().equals(target)) {
+                    GameProfileEditorActivity.open(this, "");
                 } else {
                     launchSettings();
                 }

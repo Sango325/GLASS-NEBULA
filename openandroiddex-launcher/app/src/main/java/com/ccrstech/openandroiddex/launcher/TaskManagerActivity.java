@@ -458,6 +458,9 @@ public class TaskManagerActivity extends Activity {
             } else if (WebActivity.class.getName().equals(activity)) {
                 label = getString(R.string.wb_label);
                 glyph = "🌐";
+            } else if (GameProfileEditorActivity.class.getName().equals(activity)) {
+                label = getString(R.string.gn_layout_title);
+                glyph = "🎮";
             } else {
                 continue;
             }

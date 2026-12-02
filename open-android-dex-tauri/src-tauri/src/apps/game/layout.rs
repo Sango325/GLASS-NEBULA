@@ -494,7 +494,7 @@ fn input(o: &Map<String, Value>, k: &str) -> Option<Input> {
 /// the wheel, whose notch is let go as it comes (the editor says so,
 /// src/features/game/model.ts).
 fn held_input(o: &Map<String, Value>, k: &str) -> Option<Input> {
-    input(o, k).filter(|i| holdable(i))
+    input(o, k).filter(|i| holdable(*i))
 }
 
 /// A button's chord: keys pressed together with its own — each one a control
@@ -640,7 +640,10 @@ fn control_to(c: &Control) -> Value {
 /// kind), an `id` of its own, and a stick's keys under `keys`.
 fn to_contract(c: &Control, kind: &str, i: usize) -> Value {
     let mut v = control_to(c);
-    let o = v.as_object_mut().unwrap_or_else(|| Map::new());
+    if !v.is_object() {
+        v = Value::Object(Map::new());
+    }
+    let o = v.as_object_mut().unwrap();
     o.remove("type");
     o.insert("id".into(), Value::from(format!("{kind}-{i}")));
     if let Control::Stick { up, left, down, right, .. } = c {
