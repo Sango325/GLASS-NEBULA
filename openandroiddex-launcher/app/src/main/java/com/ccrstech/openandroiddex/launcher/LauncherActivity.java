@@ -4038,13 +4038,27 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
         View apps = theme.win11 ? buildWin11Cluster() : buildAppsCluster();
         View tray = buildTrayCluster();
 
+        // Glass Nebula: the nav cluster and the search pill sit together on
+        // the left, the open-apps strip stays centre, the tray stays right.
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.HORIZONTAL);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        left.setBaselineAligned(false);
+        left.addView(nav, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
+                dp(220), ViewGroup.LayoutParams.MATCH_PARENT);
+        searchLp.setMargins(dp(10), dp(7), 0, dp(7));
+        left.addView(buildBarSearch(), searchLp);
+
         ViewGroup bar;
         if (compact) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBaselineAligned(false);
-            row.addView(nav, new LinearLayout.LayoutParams(
+            row.addView(left, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
             // the one elastic cluster — the open-apps strip inside it scrolls
@@ -4056,7 +4070,7 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
             bar = row;
         } else {
             FrameLayout frame = new FrameLayout(this);
-            frame.addView(nav, new FrameLayout.LayoutParams(
+            frame.addView(left, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
                     Gravity.START | Gravity.CENTER_VERTICAL));
             frame.addView(apps, new FrameLayout.LayoutParams(
@@ -4068,15 +4082,57 @@ public class LauncherActivity extends Activity implements WidgetLaunch.Desktop {
             bar = frame;
         }
 
-        bar.setBackground(theme.surface(theme.bar(), 0f));
+        // Glass Nebula reads the bar as a floating glass pill. The window and
+        // the reserved strip stay the 52dp full width the PC computes maximized
+        // bounds from; the pill floats inside with side insets and rounded ends.
+        bar.setBackground(theme.surface(theme.bar(), dp((TASKBAR_DP - 6) / 2f)));
         // The taskbar is the one elevated surface that is on screen the whole
         // session, so its shadow is the one that keeps costing — every other
         // elevation in the shell belongs to something transient (a menu, a
         // dragged icon). Reduce quality drops it and leaves the rest alone.
         bar.setElevation(theme.perf ? 0f : dp(8));
 
+        // The floating wrapper: transparent, full width and the reserved 52dp;
+        // the pill sits inside it 12dp in from the sides and 4dp off the bottom.
+        FrameLayout floating = new FrameLayout(this);
+        FrameLayout.LayoutParams pill = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(TASKBAR_DP - 6),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        pill.leftMargin = dp(12);
+        pill.rightMargin = dp(12);
+        pill.bottomMargin = dp(4);
+        floating.addView(bar, pill);
+
         updateClock();
-        return bar;
+        return floating;
+    }
+
+    /** The taskbar's search pill: opens the app menu with its search field focused. */
+    private View buildBarSearch() {
+        LinearLayout pill = new LinearLayout(this);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setBackground(roundedFill(theme.field, dp(19)));
+        pill.setPadding(dp(14), 0, dp(14), 0);
+        TextView lens = new TextView(this);
+        lens.setText("⌕");
+        lens.setTextColor(theme.textFaint);
+        lens.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(17));
+        pill.addView(lens, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView hint = new TextView(this);
+        hint.setText(getString(R.string.gn_search_hint));
+        hint.setTextColor(theme.textFaint);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(13));
+        hint.setSingleLine(true);
+        hint.setPadding(dp(8), 0, 0, 0);
+        pill.addView(hint, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        pill.setOnClickListener(v -> {
+            showDrawer();
+            if (searchField != null) searchField.post(() -> searchField.requestFocus());
+        });
+        return pill;
     }
 
     /**

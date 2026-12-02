@@ -1715,6 +1715,7 @@ If you switch this off again later, Android force-closes Linux and the desktop r
     <string name="gn_layout_export_done">Profile exported</string>
     <string name="gn_layout_export_failed">Could not export the profile</string>
     <string name="gn_layout_reset">Reset layout</string>
+    <string name="gn_search_hint">Search apps, files, or the web</string>
     <string name="gn_layout_reset_confirm">Remove every control from this layout?</string>
     <string name="gn_layout_wide">Wide screens</string>
     <string name="gn_layout_tall">Tall screens</string>
