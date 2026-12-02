@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { tt } from "../../lib/i18n";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { error as logError, info as logInfo } from "@tauri-apps/plugin-log";
@@ -128,7 +129,7 @@ export function NotificationsBell() {
     <Popover
       open={open}
       onOpenChange={setOpen}
-      label="Phone notifications"
+      label={tt("Phone notifications")}
       trigger={({ open, toggle, ref }) => (
         <button
           ref={ref}
@@ -227,7 +228,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
           <Icon name={state.on ? "bell" : "bellOff"} size={19} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="heading">Phone notifications</p>
+          <p className="heading">{tt("Phone notifications")}</p>
           <p className="caption mt-0.5 flex min-w-0 items-center gap-1.5">
             {!state.on ? (
               <span className="truncate">Off, so notifications stay on your phone</span>
@@ -286,28 +287,28 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
           <div className="card rows">
             <Option
               icon="eye"
-              title="Show the message"
+              title={tt("Show the message")}
               detail={state.content ? "The sender and the full text" : "Only the app's name"}
               checked={state.content}
               onChange={(v) => choose("content", v)}
             />
             <Option
               icon="call"
-              title="Ring when someone calls"
+              title={tt("Ring when someone calls")}
               detail={`Answer or decline on ${THIS_COMPUTER}`}
               checked={state.calls}
               onChange={(v) => choose("calls", v)}
             />
             <Option
               icon="speaker"
-              title="Play a sound"
+              title={tt("Play a sound")}
               detail={`${IS_MAC ? "Your Mac's" : "Your PC's"} usual alert sound`}
               checked={state.sound}
               onChange={(v) => choose("sound", v)}
             />
             <Option
               icon="sync"
-              title="Clear on my phone too"
+              title={tt("Clear on my phone too")}
               detail={`When you close a notification on ${THIS_COMPUTER}`}
               checked={state.clearOnPhone}
               onChange={(v) => choose("clearOnPhone", v)}
@@ -316,7 +317,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
 
           <div>
             <div className="mb-2 flex h-[26px] items-center justify-between gap-3 px-1">
-              <p className="section-label">Apps{apps && apps.length > 0 ? ` · ${apps.length}` : ""}</p>
+              <p className="section-label">{tt("Apps")}{apps && apps.length > 0 ? ` · ${apps.length}` : ""}</p>
               {apps && apps.length > 6 && (
                 <label className="relative">
                   <Icon
@@ -326,7 +327,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
                   />
                   <input
                     className="field notif-search"
-                    placeholder="Find an app"
+                    placeholder={tt("Find an app")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
@@ -335,7 +336,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
                         setQuery("");
                       }
                     }}
-                    aria-label="Find an app"
+                    aria-label={tt("Find an app")}
                   />
                 </label>
               )}
@@ -355,7 +356,7 @@ function Panel({ state, onState }: { state: NotificationState; onState: (s: Noti
                 <p className="caption">No app called “{query.trim()}”</p>
               </div>
             ) : (
-              <div className="card rows notif-apps" role="list" aria-label="Apps that notify you">
+              <div className="card rows notif-apps" role="list" aria-label={tt("Apps that notify you")}>
                 {shown.map((a) => (
                   <div key={a.pkg} role="listitem" className="notif-app" data-muted={a.muted || a.blocked || undefined}>
                     <span className="notif-app-icon">

@@ -29,6 +29,7 @@ import {
   type ProfileMeta,
 } from "./model";
 import { GENSHIN, NOTE } from "./presets";
+import { tt } from "../../lib/i18n";
 import { useAppearance } from "../appearance/ThemeSettings";
 import { decodeStill } from "./still";
 
@@ -346,7 +347,7 @@ export function GameEditor({ id }: { id: string }) {
     return (
       <div className="game-editor">
         <div className="game-stage game-stage-message">
-          <span className="spinner" aria-label="Loading" />
+          <span className="spinner" aria-label={tt("Loading")} />
         </div>
       </div>
     );
@@ -394,9 +395,9 @@ export function GameEditor({ id }: { id: string }) {
           }}
         />
       </header>
-      <p className="caption game-hint">Drag a control onto the game's button, then click it to pick a key.</p>
+      <p className="caption game-hint">{tt("Drag a control onto the game's button, then click it to pick a key.")}</p>
       {preset && (
-        <p className="caption game-hint text-[var(--warn)]">{NOTE} Hold Ctrl + 5 to turn them off and let go of everything.</p>
+        <p className="caption game-hint text-[var(--warn)]">{tt(NOTE)} {tt("Hold Ctrl + 5 to turn them off and let go of everything.")}</p>
       )}
 
       <div ref={stage} className="game-stage" onPointerDown={() => !binding && setSelected(null)}>
@@ -416,7 +417,7 @@ export function GameEditor({ id }: { id: string }) {
             )}
             {picture === "none" && (
               <div className="game-picture-note is-top">
-                <p className="game-empty-text">Can't show the game here. Place the controls by eye, then test them in the game.</p>
+                <p className="game-empty-text">{tt("Can't show the game here. Place the controls by eye, then test them in the game.")}</p>
               </div>
             )}
             {controls.map((c, i) => (
@@ -435,7 +436,7 @@ export function GameEditor({ id }: { id: string }) {
             ))}
             {controls.length === 0 && (
               <div className="game-empty">
-                <p className="game-empty-text">No controls yet. Add one above.</p>
+                <p className="game-empty-text">{tt("No controls yet. Add one above.")}</p>
               </div>
             )}
           </div>
@@ -478,7 +479,7 @@ export function GameEditor({ id }: { id: string }) {
             <button
               type="button"
               className="btn btn-quiet btn-sm btn-icon -my-1"
-              aria-label="Dismiss"
+              aria-label={tt("Dismiss")}
               onClick={() => {
                 setSaved(null);
                 setProblem(null);
@@ -492,7 +493,7 @@ export function GameEditor({ id }: { id: string }) {
 
       <Dialog
         open={warning}
-        title="Check the game's rules first"
+        title={tt("Check the game's rules first")}
         initialFocus={cancel}
         onDismiss={close}
         actions={
@@ -514,12 +515,12 @@ export function GameEditor({ id }: { id: string }) {
           </>
         }
       >
-        <p>Some online games don't allow a keyboard and mouse. Your account could be banned.</p>
+        <p>{tt("Some online games don't allow a keyboard and mouse. Your account could be banned.")}</p>
       </Dialog>
 
       <Dialog
         open={!!foreign}
-        title="Use these controls here?"
+        title={tt("Use these controls here?")}
         initialFocus={keepCancel}
         onDismiss={() => setForeign(null)}
         actions={
