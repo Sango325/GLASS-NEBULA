@@ -22,6 +22,53 @@ const RU: Record<string, string> = {
   "Turn the phone's screen off": "Выключить экран телефона",
   "The phone's own panel wakes; the desktop here is untouched": "Панель телефона просыпается; рабочий стол здесь не затронут",
   "The desktop keeps running here if the phone allows a display with the panel off": "Рабочий стол продолжает работать здесь, если телефон позволяет работать дисплею с выключенной панелью",
+  // Desktop page
+  "Glass Nebula couldn't start": "Glass Nebula не запустился",
+  "The part of the app that talks to your phone didn't start. Try again — and if it keeps happening, restart the app.": "Часть приложения, которая общается с телефоном, не запустилась. Попробуйте снова, а если не поможет — перезапустите приложение.",
+  "Welcome back": "С возвращением",
+  "The desktop didn't open": "Рабочий стол не открылся",
+  "Tap “Allow” on your phone": "Нажмите «Разрешить» на телефоне",
+  "Connect your phone": "Подключите телефон",
+  "Connect over Wi‑Fi": "Подключение по Wi‑Fi",
+  "Moving to Wi‑Fi": "Переключение на Wi‑Fi",
+  "Keep the cable plugged in for a moment — the desktop comes back over Wi‑Fi in a few seconds.": "Не вытягивайте кабель — рабочий стол вернётся по Wi‑Fi через несколько секунд.",
+  "Your phone is back to normal.": "Телефон вернулся в обычный режим.",
+  "Opening your desktop": "Открываем рабочий стол",
+  "Your desktop is running": "Рабочий стол работает",
+  "The desktop was closed": "Рабочий стол был закрыт",
+  "Turn on SSH on your phone": "Включите SSH на телефоне",
+  "A postmarketOS phone is plugged in, but it isn't letting computers in. Turn on its SSH, and its desktop opens here.": "Подключён телефон с postmarketOS, но он не пускает компьютеры. Включите на нём SSH — и его рабочий стол откроется здесь.",
+  "Sign in to your phone": "Вход на телефон",
+  "A postmarketOS phone is plugged in. Sign in with the username and the password or PIN you use on it, just this once, and its desktop opens here.": "Подключён телефон с postmarketOS. Один раз войдите с теми же именем и паролем или PIN, что и на нём, — и его рабочий стол откроется здесь.",
+  "postmarketOS, connected with a USB cable.": "postmarketOS, подключён по USB-кабелю.",
+  "Connecting to your phone": "Подключение к телефону",
+  "Making room for the desktop": "Освобождаем место для рабочего стола",
+  "A screen of its own, the size of this one": "Отдельный экран размером с этот",
+  "Starting the desktop": "Запускаем рабочий стол",
+  "Close the desktop and put the phone back to normal": "Закрыть рабочий стол и вернуть телефон в обычный режим",
+  "Go wireless": "Перейти на Wi‑Fi",
+  "Move to Wi‑Fi, then unplug the cable": "Перейти на Wi‑Fi, затем отсоединить кабель",
+  "Home screen": "Главный экран",
+  "Bring the desktop back in front of a full-screen app": "Вернуть рабочий стол поверх полноэкранного приложения",
+  "Close the front app": "Закрыть переднее приложение",
+  "For an app that has no close button": "Для приложения без кнопки закрытия",
+  "Close its desktop": "Закрыть его рабочий стол",
+  "Show desktop": "Показать рабочий стол",
+  "Disconnect": "Отключить",
+  "Open desktop again": "Открыть рабочий стол снова",
+  "Use another phone": "Выбрать другой телефон",
+  "What to do": "Что делать",
+  "Don't see the question? Unlock your phone, or unplug it and plug it back in.": "Не видите вопроса? Разблокируйте телефон или переподключите кабель.",
+  "In a terminal on the phone": "В терминале на телефоне",
+  "Turn on USB debugging": "Включите отладку по USB",
+  "A one-time switch in your phone's settings.": "Разовый переключатель в настройках телефона.",
+  "Plug your phone in": "Подключите телефон кабелем",
+  "Use a cable that carries data — some charging-only cables don't.": "Используйте кабель с передачей данных — некоторые кабели только для зарядки не подходят.",
+  "Tick “Always allow from this computer” and you won't be asked again.": "Отметьте «Всегда разрешать этому компьютеру» — больше не спросит.",
+  "What went wrong": "Что пошло не так",
+  "Switching": "Переключаем",
+  "to Wi‑Fi…": "на Wi‑Fi…",
+  "The apps you open there stay open on the phone when you disconnect.": "Приложения, открытые там, остаются работать на телефоне после отключения.",
   // Right-click menu
   "Actions here": "Действия здесь",
   // Phone switcher
@@ -127,6 +174,7 @@ function detect(): Lang {
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(detect);
   useEffect(() => {
+    currentLang = lang;
     document.documentElement.lang = lang;
     try {
       localStorage.setItem(STORE_KEY, lang);
@@ -145,6 +193,19 @@ export function useLang(): [Lang, (lang: Lang) => void] {
 /** Translate one UI string for the language. */
 export function tr(lang: Lang, s: string): string {
   return lang === "ru" ? RU[s] ?? s : s;
+}
+
+/**
+ * The language as it stands — the provider keeps this current — and a `tt()`
+ * for places that are plain functions rather than components and so cannot
+ * hold the hook: state cards, menu builders, dialogs assembled outside render.
+ */
+let currentLang: Lang = "en";
+export function currentLanguage(): Lang {
+  return currentLang;
+}
+export function tt(s: string): string {
+  return tr(currentLang, s);
 }
 
 /** A `t("...")` bound to the current language, for components. */

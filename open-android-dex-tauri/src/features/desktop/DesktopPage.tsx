@@ -161,8 +161,8 @@ function content(props: Props): View {
           key: "boot-error",
           scene: "broken",
           via: "usb",
-          title: "Glass Nebula couldn't start",
-          lede: "The part of the app that talks to your phone didn't start. Try again — and if it keeps happening, restart the app.",
+          title: tt("Glass Nebula couldn't start"),
+          lede: tt("The part of the app that talks to your phone didn't start. Try again — and if it keeps happening, restart the app."),
           actions: (
             <>
               <button className="btn btn-primary btn-lg" onClick={actions.retryAdb}>
@@ -183,14 +183,14 @@ function content(props: Props): View {
             key: "boot-reconnect",
             scene: "searching",
             via: "wifi",
-            title: "Welcome back",
+            title: tt("Welcome back"),
             lede: <Working>Reconnecting to your phone over Wi‑Fi…</Working>,
           }
         : {
             key: "boot",
             scene: "waiting",
             via: "usb",
-            title: "Glass Nebula",
+            title: tt("Glass Nebula"),
             lede: <Working>{adb.state === "busy" ? "Starting up…" : "Looking for your phone…"}</Working>,
           };
     }
@@ -203,7 +203,7 @@ function content(props: Props): View {
           key: "connect-error",
           scene: "error",
           via: ready?.connection ?? method,
-          title: "The desktop didn't open",
+          title: tt("The desktop didn't open"),
           lede: first,
           actions: (
             <>
@@ -223,7 +223,7 @@ function content(props: Props): View {
             <div className="flex flex-col gap-3">
               {more && (
                 <div className="card px-4 py-3.5">
-                  <p className="section-label mb-2">What to do</p>
+                  <p className="section-label mb-2">{tt("What to do")}</p>
                   <p className="body whitespace-pre-wrap select-text">{more}</p>
                 </div>
               )}
@@ -265,7 +265,7 @@ function content(props: Props): View {
             key: "connect-allow",
             scene: "allow",
             via: "usb",
-            title: "Tap “Allow” on your phone",
+            title: tt("Tap “Allow” on your phone"),
             lede: (
               <>
                 Your phone is asking if it can trust {THIS_COMPUTER}. Tick{" "}
@@ -276,7 +276,7 @@ function content(props: Props): View {
             body: (
               <>
                 <Checklist states={["done", "done", "active"]} />
-                <p className="caption mt-3 text-center">Don't see the question? Unlock your phone, or unplug it and plug it back in.</p>
+                <p className="caption mt-3 text-center">{tt("Don't see the question? Unlock your phone, or unplug it and plug it back in.")}</p>
               </>
             ),
           };
@@ -305,7 +305,7 @@ function content(props: Props): View {
           key: "connect-usb",
           scene: "waiting",
           via: "usb",
-          title: "Connect your phone",
+          title: tt("Connect your phone"),
           lede: `Plug it into ${THIS_COMPUTER} with a USB cable, and its desktop opens here by itself.`,
           switcher: true,
           body: (
@@ -327,7 +327,7 @@ function content(props: Props): View {
             key: "connect-wifi-allow",
             scene: "allow",
             via: "wifi",
-            title: "Tap “Allow” on your phone",
+            title: tt("Tap “Allow” on your phone"),
             lede: `Your phone is asking if it can trust ${THIS_COMPUTER}. Tick “Always allow from this computer” so it won't ask again.`,
             switcher: true,
           }
@@ -335,7 +335,7 @@ function content(props: Props): View {
             key: "connect-wifi",
             scene: "searching",
             via: "wifi",
-            title: "Connect over Wi‑Fi",
+            title: tt("Connect over Wi‑Fi"),
             lede: `Your phone and ${THIS_COMPUTER} need to be on the same Wi‑Fi network.`,
             switcher: true,
             body: pendingWifi && (
@@ -390,12 +390,12 @@ function content(props: Props): View {
           scene: "launching",
           via: "wifi",
           step: 0,
-          title: "Moving to Wi‑Fi",
-          lede: "Keep the cable plugged in for a moment — the desktop comes back over Wi‑Fi in a few seconds.",
+          title: tt("Moving to Wi‑Fi"),
+          lede: tt("Keep the cable plugged in for a moment — the desktop comes back over Wi‑Fi in a few seconds."),
           top: (
             <div className="card flex items-center gap-3 px-4 py-3.5">
               <span className="spinner" aria-hidden="true" />
-              <span className="body">Switching {deviceName(d)} to Wi‑Fi…</span>
+              <span className="body">{tt("Switching")} {deviceName(d)} {tt("to Wi‑Fi…")}</span>
             </div>
           ),
         };
@@ -413,7 +413,7 @@ function content(props: Props): View {
               <Icon name="monitor" size={16} />
               Show desktop
             </button>
-            <button className="btn btn-danger btn-lg" onClick={() => actions.disconnect(d)} title="Close the desktop and put the phone back to normal">
+            <button className="btn btn-danger btn-lg" onClick={() => actions.disconnect(d)} title={tt("Close the desktop and put the phone back to normal")}>
               <Icon name="power" size={16} />
               Disconnect
             </button>
@@ -426,21 +426,21 @@ function content(props: Props): View {
               {d.connection === "usb" && (
                 <ActionRow
                   icon="wifi"
-                  title="Go wireless"
-                  detail="Move to Wi‑Fi, then unplug the cable"
+                  title={tt("Go wireless")}
+                  detail={tt("Move to Wi‑Fi, then unplug the cable")}
                   onClick={() => actions.goWireless(d)}
                 />
               )}
               <ActionRow
                 icon="home"
-                title="Home screen"
-                detail="Bring the desktop back in front of a full-screen app"
+                title={tt("Home screen")}
+                detail={tt("Bring the desktop back in front of a full-screen app")}
                 onClick={actions.home}
               />
               <ActionRow
                 icon="windowClose"
-                title="Close the front app"
-                detail="For an app that has no close button"
+                title={tt("Close the front app")}
+                detail={tt("For an app that has no close button")}
                 onClick={actions.closeTop}
               />
               <ScreenOffRow device={d} />
@@ -458,15 +458,15 @@ function content(props: Props): View {
         scene: "ended",
         via: d.connection,
         title: phase.requested ? "DeX is closed" : "The desktop was closed",
-        lede: "Your phone is back to normal.",
+        lede: tt("Your phone is back to normal."),
         actions: (
           <>
             <button className="btn btn-primary btn-lg" onClick={() => actions.launch(d)}>
               <Icon name="play" size={15} />
-              Open desktop again
+              {tt("Open desktop again")}
             </button>
             <button className="btn btn-secondary btn-lg" onClick={actions.chooseAnother}>
-              Use another phone
+              {tt("Use another phone")}
             </button>
           </>
         ),
@@ -503,7 +503,7 @@ function pmosContent(props: Props): View | null {
         scene: "launching",
         via: "usb",
         step: s.step,
-        title: "Opening your desktop",
+        title: tt("Opening your desktop"),
         lede: <PmosChip name={name} />,
         top: (
           <div className="flex flex-col gap-3">
@@ -521,7 +521,7 @@ function pmosContent(props: Props): View | null {
         scene: "live",
         via: "usb",
         step: 3,
-        title: "Your desktop is running",
+        title: tt("Your desktop is running"),
         lede: <PmosChip name={name} tone="live" />,
         actions: (
           <>
@@ -532,14 +532,14 @@ function pmosContent(props: Props): View | null {
             <button
               className="btn btn-danger btn-lg"
               onClick={pm.disconnect}
-              title="Close the desktop and put the phone back to normal"
+              title={tt("Close the desktop and put the phone back to normal")}
             >
               <Icon name="power" size={16} />
               Disconnect
             </button>
           </>
         ),
-        top: <p className="caption text-center">The apps you open there stay open on the phone when you disconnect.</p>,
+        top: <p className="caption text-center">{tt("The apps you open there stay open on the phone when you disconnect.")}</p>,
       };
     case "failed": {
       const [first, ...rest] = s.message.split("\n");
@@ -548,7 +548,7 @@ function pmosContent(props: Props): View | null {
         key: "pmos-failed",
         scene: "error",
         via: "usb",
-        title: "The desktop didn't open",
+        title: tt("The desktop didn't open"),
         lede: first,
         actions: (
           <>
@@ -586,7 +586,7 @@ function pmosContent(props: Props): View | null {
         key: "pmos-ended",
         scene: "ended",
         via: "usb",
-        title: "The desktop was closed",
+        title: tt("The desktop was closed"),
         lede: s.message ?? "Your phone is back to normal.",
         actions: (
           <>
@@ -616,12 +616,12 @@ function pmosContent(props: Props): View | null {
       key: "pmos-no-ssh",
       scene: "alert",
       via: "usb",
-      title: "Turn on SSH on your phone",
-      lede: "A postmarketOS phone is plugged in, but it isn't letting computers in. Turn on its SSH, and its desktop opens here.",
+      title: tt("Turn on SSH on your phone"),
+      lede: tt("A postmarketOS phone is plugged in, but it isn't letting computers in. Turn on its SSH, and its desktop opens here."),
       top: (
         <div className="flex flex-col gap-3">
           <div className="card px-4 py-3.5">
-            <p className="section-label mb-2">In a terminal on the phone</p>
+            <p className="section-label mb-2">{tt("In a terminal on the phone")}</p>
             <pre className="console select-text">
               {"sudo rc-service sshd start\n# or, on a phone with systemd:\nsudo systemctl start sshd"}
             </pre>
@@ -637,8 +637,8 @@ function pmosContent(props: Props): View | null {
       key: "pmos-sign-in",
       scene: "allow",
       via: "usb",
-      title: "Sign in to your phone",
-      lede: "A postmarketOS phone is plugged in. Sign in with the username and the password or PIN you use on it, just this once, and its desktop opens here.",
+      title: tt("Sign in to your phone"),
+      lede: tt("A postmarketOS phone is plugged in. Sign in with the username and the password or PIN you use on it, just this once, and its desktop opens here."),
       top: elsewhere,
       switcher: true,
       body: <PmosSignIn busy={pm.signingIn} error={pm.signInError} onSignIn={pm.signIn} />,
@@ -649,7 +649,7 @@ function pmosContent(props: Props): View | null {
     scene: "ended",
     via: "usb",
     title: `${name} is ready`,
-    lede: "postmarketOS, connected with a USB cable.",
+    lede: tt("postmarketOS, connected with a USB cable."),
     actions: (
       <button className="btn btn-primary btn-lg" onClick={pm.open}>
         <Icon name="play" size={15} />
@@ -755,7 +755,7 @@ function PmosRow({ pm, asking, onAsk }: { pm: Pmos; asking: boolean; onAsk: () =
           <Icon name="monitor" size={14} />
           Show
         </button>
-        <button className="btn btn-secondary" onClick={pm.disconnect} title="Close its desktop">
+        <button className="btn btn-secondary" onClick={pm.disconnect} title={tt("Close its desktop")}>
           <Icon name="power" size={14} />
           Disconnect
         </button>
@@ -896,8 +896,8 @@ function Checklist({ states }: { states: [StepState, StepState, StepState] }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="step-title">Turn on USB debugging</p>
-              <p className="step-detail">A one-time switch in your phone's settings.</p>
+              <p className="step-title">{tt("Turn on USB debugging")}</p>
+              <p className="step-detail">{tt("A one-time switch in your phone's settings.")}</p>
             </div>
             <button className="link mt-0.5 shrink-0 text-[12.5px]" aria-expanded={guide} onClick={() => setGuide((g) => !g)}>
               {guide ? "Hide" : "Show me how"}
@@ -914,15 +914,15 @@ function Checklist({ states }: { states: [StepState, StepState, StepState] }) {
       <div className="step" data-state={states[1]}>
         <StepMarker n={2} state={states[1]} />
         <div>
-          <p className="step-title">Plug your phone in</p>
-          <p className="step-detail">Use a cable that carries data — some charging-only cables don't.</p>
+          <p className="step-title">{tt("Plug your phone in")}</p>
+          <p className="step-detail">{tt("Use a cable that carries data — some charging-only cables don't.")}</p>
         </div>
       </div>
       <div className="step" data-state={states[2]}>
         <StepMarker n={3} state={states[2]} />
         <div>
-          <p className="step-title">Tap “Allow” on your phone</p>
-          <p className="step-detail">Tick “Always allow from this computer” and you won't be asked again.</p>
+          <p className="step-title">{tt("Tap “Allow” on your phone")}</p>
+          <p className="step-detail">{tt("Tick “Always allow from this computer” and you won't be asked again.")}</p>
         </div>
       </div>
     </div>
@@ -936,10 +936,10 @@ function StepMarker({ n, state }: { n: number; state: StepState }) {
 /** The launch, in the three parts a person can picture. */
 function Progressive({ progress }: { progress: Progress }) {
   const parts: { title: string; detail: string }[] = [
-    { title: "Connecting to your phone", detail: "" },
-    { title: "Making room for the desktop", detail: "A screen of its own, the size of this one" },
+    { title: tt("Connecting to your phone"), detail: "" },
+    { title: tt("Making room for the desktop"), detail: tt("A screen of its own, the size of this one") },
     {
-      title: "Starting the desktop",
+      title: tt("Starting the desktop"),
       detail: progress.waiting ? "Waiting for your phone to come back…" : "Taskbar, windows and your apps",
     },
   ];
@@ -1050,7 +1050,7 @@ export function Callout({ tone, text, icon }: { tone: "warn" | "ok" | "bad" | "i
 function Problem({ text }: { text: string }) {
   return (
     <div className="card px-4 py-3.5">
-      <p className="section-label mb-2">What went wrong</p>
+      <p className="section-label mb-2">{tt("What went wrong")}</p>
       <pre className="console">{text}</pre>
     </div>
   );
