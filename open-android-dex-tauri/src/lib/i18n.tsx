@@ -75,7 +75,6 @@ const RU: Record<string, string> = {
   "Ring when someone calls": "Звонить при входящем вызове",
   "Play a sound": "Проигрывать звук",
   "Clear on my phone too": "Убирать и на телефоне",
-  "Apps": "Приложения",
   "Find an app": "Найти приложение",
   "Apps that notify you": "Приложения, присылающие уведомления",
   // Game editor
