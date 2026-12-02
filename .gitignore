@@ -77,6 +77,12 @@ local.properties
 # process; publishing it means anyone can ship an "update" to both apps.
 *.jks
 *.keystore
+# The exception named above, spelled out: when this repository was imported
+# from a source archive (not cloned from upstream) the keystore was not yet
+# tracked, so the blanket rule silently dropped it from the commits and the
+# debug build failed in CI with "Keystore file ... not found for signing
+# config 'debug'". This re-includes that one file and nothing else.
+!openandroiddex-launcher/app/debug.keystore
 
 # Store and signing secrets kept beside the code: the Play upload key, its
 # passwords and the Play Console notes. The folder is its own private git
