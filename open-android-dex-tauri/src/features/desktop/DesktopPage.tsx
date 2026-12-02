@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { useT } from "../../lib/i18n";
 import { NO_PERMISSIONS_HINT, THIS_COMPUTER, THIS_COMPUTER_CAP } from "../../lib/host";
 import type { DeviceInfo } from "../../lib/types";
 import { Icon, type IconName } from "../../ui/Icon";
@@ -441,6 +443,7 @@ function content(props: Props): View {
                 detail="For an app that has no close button"
                 onClick={actions.closeTop}
               />
+              <ScreenOffRow device={d} />
             </div>
             {also(props, [])}
           </div>
@@ -978,6 +981,59 @@ function ActionRow({ icon, title, detail, onClick }: { icon: IconName; title: st
         className="text-[var(--ink-4)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--ink-2)]"
       />
     </button>
+  );
+}
+
+/**
+ * The phone-screen toggle. Turning the phone's own panel off while its
+ * desktop runs here is a device-dependent courtesy: the virtual display keeps
+ * compositing wherever the device allows a display with the panel off, and
+ * where it does not the desktop freezes with the panel until the screen is
+ * woken. The row says so rather than promising; the panel comes back when the
+ * row is pressed again, and when the row unmounts with the session.
+ */
+function ScreenOffRow({ device }: { device: DeviceInfo }) {
+  const t = useT();
+  const key = `gn.screenOff.${device.serial}`;
+  const [off, setOff] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const set = (next: boolean) => {
+    setOff(next);
+    try {
+      if (next) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
+    } catch {
+      // a webview without storage: the choice lasts as long as the window
+    }
+    invoke("phone_screen_off", { serial: device.serial, off: next }).catch(() => {});
+  };
+  // A session that ends while the panel is down wakes it, so the phone is
+  // never left dark behind a closed desktop.
+  useEffect(
+    () => () => {
+      if (!off) return;
+      invoke("phone_screen_off", { serial: device.serial, off: false }).catch(() => {});
+    },
+    // the cleanup reads the toggle as it was when the row went away
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  return (
+    <ActionRow
+      icon="power"
+      title={off ? t("Turn the phone's screen back on") : t("Turn the phone's screen off")}
+      detail={
+        off
+          ? t("The phone's own panel wakes; the desktop here is untouched")
+          : t("The desktop keeps running here if the phone allows a display with the panel off")
+      }
+      onClick={() => set(!off)}
+    />
   );
 }
 

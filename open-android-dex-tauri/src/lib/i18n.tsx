@@ -17,6 +17,11 @@ const RU: Record<string, string> = {
   "Photos": "Фото",
   "Minimize": "Свернуть",
   "Close": "Закрыть",
+  // Desktop page: the phone-screen toggle
+  "Turn the phone's screen back on": "Включить экран телефона обратно",
+  "Turn the phone's screen off": "Выключить экран телефона",
+  "The phone's own panel wakes; the desktop here is untouched": "Панель телефона просыпается; рабочий стол здесь не затронут",
+  "The desktop keeps running here if the phone allows a display with the panel off": "Рабочий стол продолжает работать здесь, если телефон позволяет работать дисплею с выключенной панелью",
   // Right-click menu
   "Actions here": "Действия здесь",
   // Phone switcher

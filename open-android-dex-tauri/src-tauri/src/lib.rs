@@ -76,6 +76,7 @@ pub fn run() {
             adb::adb_prepare_desktop,
             adb::adb_end_desktop,
             adb::adb_reboot,
+            adb::phone_screen_off,
             adb::adb_connect,
             adb::adb_start_launcher,
             // The way back out of a fullscreen window on a phone that cannot
