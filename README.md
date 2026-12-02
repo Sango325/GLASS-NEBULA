@@ -4,6 +4,13 @@
 
 # Open Android DeX
 
+> **Glass Nebula v1.0** is the Android + Windows release built from these sources in
+> this repository: a Liquid Glass reskin of the shell with a Nebula theme, RU/EN
+> interface, game-control profiles (the same `glass-nebula.game-controls` format on
+> the phone and on Windows) and a build workflow, `.github/workflows/glass-nebula.yml`.
+> Everything below describes the upstream Open Android DeX project these sources
+> come from; its licence and notices are untouched.
+
 ### Your phone is already a computer. This gives it a desktop
 
 Plug your Android phone into your Windows PC, Mac or Linux machine and a real
